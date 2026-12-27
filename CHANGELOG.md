@@ -2,6 +2,12 @@
 
 This project follows a small Keep a Changelog style.
 
+## [0.6.2] - 2026-12-27
+
+### Changed
+
+- Updated the integration icon and logo with the turquoise Assist artwork.
+
 ## [0.6.1] - 2026-12-27
 
 ### Added
