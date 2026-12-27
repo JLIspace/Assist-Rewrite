@@ -2,6 +2,7 @@
   "domain": "assist_rewrite",
   "name": "Assist Rewrite",
   "codeowners": ["@JLIspace"],
+  "categories": ["ai_voice"],
   "config_flow": true,
   "dependencies": ["conversation"],
   "documentation": "https://github.com/JLIspace/Assist-Rewrite/blob/main/README.md",
@@ -9,5 +10,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/JLIspace/Assist-Rewrite/issues",
   "requirements": [],
-  "version": "0.6.0"
+  "version": "0.6.1"
 }
