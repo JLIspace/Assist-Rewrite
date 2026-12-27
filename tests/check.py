@@ -113,7 +113,8 @@ async def run():
             assert len(invoked)==int(rewrite!='WISSEN')
             assert len(calls)==(1 if mode in ('native','failure','preview','off','missing','no_match') else 2)
             if mode=='gate':
-                assert '**Fallback-Prompt**' in display() and '**Rewrite-Prompt**' in display()
+                assert '### Fallback' in display() and '### Rewrite' in display()
+                assert '**Prompt-Tokens:**' in display() and '**LLM-Antwort**' in display()
                 assert gate.is_set() and row['Antworttokens']==11 and row['Generierung t/s (Server)']==11.32
                 print('First HA text before second HTTP chunk verified')
             if mode in ('unknown','bad','preview','off'):assert not log.items
@@ -125,6 +126,14 @@ async def run():
                 if mode=='drop':assert 'unterbrochen' in out.response.text
                 if mode=='limit':assert 'gekürzt' in out.response.text
             assert log.delta_listener
+        mode='control'
+        rewrite='WISSEN'
+        calls,invoked=[],[]
+        a._entry.options.update(preview=False,fallback=True)
+        out=await a._async_handle_message(Input(text='Es Zimmerlampe dreißig Prozent.'),log)
+        assert len(calls)==1 and not invoked
+        assert out.response.text=='Bitte formuliere den Befehl noch einmal.'
+        assert recent[0]['Fallback']=='nicht aufgerufen'
         assert "Standort des Sprachgeräts: FixtureSatelliteArea" in display()
         mode='multi'
         a._entry.options.update(fallback=True,preview=False)

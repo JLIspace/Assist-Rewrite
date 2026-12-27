@@ -87,7 +87,7 @@ Die Ersteinrichtung und **Reconfigure** speichern Server-URL, Modellalias und AP
 | Zusätzliche Hinweise | Leer | Text, der an das automatisch zusammengestellte Entitäts- und Bereichsvokabular angehängt wird. |
 | Rewrite-Systemprompt | Deutscher Standardprompt | Prompt zur Rekonstruktion. Das automatische Vokabular und feste Sicherheitsregeln folgen danach. |
 | Rewrite-Temperatur | `0` | Temperatur des Rewrite-Aufrufs zwischen 0 und 1. |
-| Wissens-Fallback | Aus | Erlaubt einen zweiten Modellaufruf nur, wenn der Rewrite `WISSEN` liefert, die Vorschau aus ist und die Eingabe nicht als Steuerbefehl erkannt wird. |
+| Wissens-Fallback | Aus | Erlaubt einen zweiten Modellaufruf nur, wenn der Rewrite `WISSEN` liefert, die Vorschau aus ist und die Eingabe weder ein Steuerbefehl noch ein unvollständiger Geräte-Einstellungsbefehl wie Lampe plus Prozentangabe ist. |
 | Antwort-Systemprompt | Deutscher Standardprompt | Prompt für kurze gesprochene Wissensantworten. Er erhält weder Entitätsliste noch Gesprächsverlauf. |
 | Antwort-Temperatur | `0` | Temperatur der Fallback-Antwort zwischen 0 und 1. |
 | Rewrite-Tokenlimit | `64` | Ausgabelimit des Korrekturaufrufs zwischen 16 und 512 Tokens. Bei bestehenden Einträgen ohne diese Option gilt 64. |

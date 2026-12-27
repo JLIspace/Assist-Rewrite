@@ -2,6 +2,13 @@
 
 This project follows a small Keep a Changelog style.
 
+## [0.6.4] - 2026-12-27
+
+### Fixed
+
+- Blocked device-like percentage/setting fragments from entering the general-knowledge fallback when the rewrite model returns `WISSEN`.
+- Updated the offline trace check for the separated prompt and response display.
+
 ## [0.6.3] - 2026-12-27
 
 ### Changed

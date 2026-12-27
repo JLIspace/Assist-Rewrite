@@ -19,7 +19,7 @@ The LLM is not given Home Assistant tools. Home Assistant remains responsible fo
 | `config_flow.py` | Initial endpoint/model/key setup, options, and paged in-memory history view. |
 | `conversation.py` | Conversation entity, rewrite request, native-agent dispatch, preview, fallback, trace collection, and timeouts. |
 | `rewrite.py` | Rewrite/answer prompts, request payload, and rewrite response validation. |
-| `commands.py` | Conservative plain-text split and batch checks. |
+| `commands.py` | Conservative plain-text split, batch checks, and fallback blocking for incomplete device-setting phrases. |
 | `vocabulary.py` | Assist exposure filter, entity and area names/aliases, satellite-area lookup. |
 | `streaming.py` | SSE/JSON response parsing, fallback text gates, and timing/token metrics. |
 | `warmup.py` | Cancellable one-shot prompt-cache warmup and retry. |

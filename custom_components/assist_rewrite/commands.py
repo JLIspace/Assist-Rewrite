@@ -100,4 +100,12 @@ def shared_switch(text, areas):
 
 
 def plan_is_control(text):
-    return bool(re.search(r"\b(?:schalt\w*|einschalten|ausschalten|anschalten|ausmachen|anmachen|dimme?|öffne|schließe|stelle|setze)\b|\b(?:an|aus)\s*[.!]*$", text, re.I))
+    if re.search(
+        r"\b(?:schalt\w*|einschalten|ausschalten|anschalten|ausmachen|anmachen|dimme?|öffne|schließe|stelle|setze)\b|\b(?:an|aus)\s*[.!]*$",
+        text,
+        re.I,
+    ):
+        return True
+    target = r"\b\w*(?:licht|lampe|rollladen|rollo|jalousie|heizung|thermostat|klima|steckdose|schalter|maschine|markise|lüfter|temperatur)\w*\b"
+    setting = r"%|\d|\b(?:prozent|grad|stufe|helligkeit|position|temperatur)\b"
+    return bool(re.search(target, text, re.I) and re.search(setting, text, re.I))

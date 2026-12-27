@@ -50,7 +50,7 @@ def model_section(title, messages, response, stats):
     if server_rate is not None:
         output_stats.append(f"Server: {metric(server_rate)} Tokens/s")
     if elapsed_rate is not None:
-        output_stats.append(f"gesamt: {metric(elapsed_rate)} Tokens/s")
+        output_stats.append(f"Ende-zu-Ende: {metric(elapsed_rate)} Tokens/s")
     parts.append("**Antwort-Stats:** " + " · ".join(output_stats))
     if response is not None:
         parts.extend(("**LLM-Antwort**", block(response)))

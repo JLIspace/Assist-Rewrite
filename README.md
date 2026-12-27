@@ -87,7 +87,7 @@ The initial setup and **Reconfigure** forms store the server URL, model alias, a
 | Extra hints | Empty | Optional text appended to the automatically collected entity and area vocabulary. |
 | Rewrite system prompt | Built-in German prompt | Prompt for reconstructing the utterance. Automatic vocabulary and fixed safety rules are appended after it. |
 | Rewrite temperature | `0` | Rewrite request temperature, from 0 to 1. |
-| Knowledge fallback | Off | Allows a second model request only when rewrite returns `WISSEN`, preview is off, and the utterance is not recognized as a control request. |
+| Knowledge fallback | Off | Allows a second model request only when rewrite returns `WISSEN`, preview is off, and the input is not a control request or an incomplete device-setting phrase such as a lamp plus a percentage. |
 | Answer system prompt | Built-in German prompt | Prompt for short spoken knowledge answers. It receives no entity list or prior conversation. |
 | Answer temperature | `0` | Fallback request temperature, from 0 to 1. |
 | Rewrite token limit | `64` | Output limit for the correction request, from 16 to 512 tokens. Existing entries without this option use 64. |

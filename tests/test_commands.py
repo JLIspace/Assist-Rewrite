@@ -9,6 +9,7 @@ spec = importlib.util.spec_from_file_location("assist_rewrite_commands", COMMAND
 commands = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(commands)
 plan = commands.plan
+plan_is_control = commands.plan_is_control
 
 
 class CommandPlanTests(unittest.TestCase):
@@ -47,6 +48,10 @@ class CommandPlanTests(unittest.TestCase):
     def test_more_than_five_commands_are_rejected(self):
         command = "; ".join(f"Gerät{i} einschalten" for i in range(1, 7))
         self.assertEqual(plan(command, command), [])
+
+    def test_percentage_lamp_fragment_is_still_control_context(self):
+        self.assertTrue(plan_is_control("Es Zimmerlampe dreißig Prozent."))
+        self.assertFalse(plan_is_control("Was sind dreißig Prozent von hundert?"))
 
 
 if __name__ == "__main__":
