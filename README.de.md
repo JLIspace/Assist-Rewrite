@@ -8,7 +8,7 @@ Das Repository basiert auf dem bereitgestellten GitHub-Archiv 0.6.0. Es ist kein
 
 ## Funktionen
 
-- Native Home-Assistant-Conversation-Entity sowie Einrichtung und Optionen über die Oberfläche.
+- Native Home-Assistant-Conversation-Entity sowie Einrichtung, Reconfigure und Optionen über die Oberfläche.
 - Anfragen an einen OpenAI-kompatiblen `/v1/chat/completions`-Endpunkt, einschließlich llama.cpp.
 - Korrigiert jeweils eine deutsche Eingabe, ohne Gesprächsverlauf oder Home-Assistant-Werkzeuge an das Modell zu senden.
 - Erstellt ein deterministisches Prompt-Vokabular aus für Assist freigegebenen Entitäten, Entitätsaliasen, Bereichen und Bereichsaliasen. Gerätenamen werden im aktuellen Code nicht als eigene Vokabulareinträge ergänzt.
@@ -52,7 +52,7 @@ Workflows für HACS-Validierung und Hassfest sind enthalten. Für die Veröffent
 2. Home Assistant neu starten.
 3. **Assist Rewrite** unter **Einstellungen → Geräte & Dienste** hinzufügen.
 
-Für ein Update zuerst den bestehenden Integrationsordner sichern, durch den neuen Ordner ersetzen und Home Assistant neu starten. Endpunkt, Modell und API-Schlüssel bleiben im Config Entry. Version 0.6.0 hat keinen Reconfigure-Schritt, um diese Werte nach der Ersteinrichtung zu ändern. Beim Speichern der Optionen schreibt das Formular seine bekannten Felder; entfernte oder unbekannte alte Optionsschlüssel werden nicht migriert.
+Für ein Update zuerst den bestehenden Integrationsordner sichern, durch den neuen Ordner ersetzen und Home Assistant neu starten. Im Menü des Integrationseintrags **Reconfigure** wählen, um Server-URL/IP, Modellalias oder API-Schlüssel zu ändern. Ein leeres Schlüsselfeld behält den gespeicherten Schlüssel. Eine vollständige `http://`- oder `https://`-URL mit Hostname/IP, Port und `/v1` eingeben. Beim Speichern wird die Erreichbarkeit nicht geprüft. Beim Speichern der Optionen schreibt das Formular seine bekannten Felder; entfernte oder unbekannte alte Optionsschlüssel werden nicht migriert.
 
 ## Lokalen llama.cpp-Server konfigurieren
 
@@ -74,11 +74,11 @@ Trage in Home Assistant eine Basisadresse wie `https://llm.example.invalid/v1` e
 
 ## Konfigurationsoptionen
 
-Die Ersteinrichtung speichert Endpunkt, Modellalias und API-Schlüssel. Die Optionen-Seite steuert die übrigen Einstellungen. Beim Speichern wird die Erreichbarkeit des Endpunkts aktuell nicht geprüft.
+Die Ersteinrichtung und **Reconfigure** speichern Server-URL, Modellalias und API-Schlüssel. Die Optionen-Seite steuert die übrigen Einstellungen. Beim Speichern wird die Erreichbarkeit des Endpunkts aktuell nicht geprüft.
 
 | Option | Standard | Bedeutung |
 | --- | --- | --- |
-| API-Basis-URL | Erforderlich | OpenAI-kompatible API-Basis, üblicherweise mit `/v1`. Die Integration ergänzt `/chat/completions`. |
+| API-Basis-URL | Erforderlich | Vollständige `http://`- oder `https://`-URL mit Hostname oder IP-Adresse, Port und `/v1`. Die Integration ergänzt `/chat/completions`. |
 | Modellalias | `home-llama` | Modellname im Feld `model` der Anfrage. |
 | API-Schlüssel | Erforderlich | Wird als HTTP-Bearer-Token gesendet. |
 | Nur Vorschau | Ein | Zeigt den geplanten Befehl und ruft den nativen Agenten nicht auf. Verhindert auch den Wissens-Fallback. |
@@ -88,7 +88,8 @@ Die Ersteinrichtung speichert Endpunkt, Modellalias und API-Schlüssel. Die Opti
 | Wissens-Fallback | Aus | Erlaubt einen zweiten Modellaufruf nur, wenn der Rewrite `WISSEN` liefert, die Vorschau aus ist und die Eingabe nicht als Steuerbefehl erkannt wird. |
 | Antwort-Systemprompt | Deutscher Standardprompt | Prompt für kurze gesprochene Wissensantworten. Er erhält weder Entitätsliste noch Gesprächsverlauf. |
 | Antwort-Temperatur | `0` | Temperatur der Fallback-Antwort zwischen 0 und 1. |
-| Antwort-Tokenlimit | `96` | Ausgabelimit des Fallbacks zwischen 16 und 512 Tokens. Das Rewrite-Limit ist derzeit im Code auf 64 festgelegt. |
+| Rewrite-Tokenlimit | `64` | Ausgabelimit des Korrekturaufrufs zwischen 16 und 512 Tokens. Bei bestehenden Einträgen ohne diese Option gilt 64. |
+| Antwort-Tokenlimit | `96` | Unabhängiges Ausgabelimit des Fallbacks zwischen 16 und 512 Tokens. |
 | Antwort streamen | Ein | Aktiviert ChatLog-Deltas für die abschließende LLM-Fallback-Antwort, falls Home Assistant einen Listener bereitstellt. |
 | Prompt-Cache vorwärmen | Aus | Einmaliger Warmup nach Start oder Optionsänderung. Eine echte Anfrage bricht das Warmup ab; es gibt kein regelmäßiges Nachladen. |
 | Diagnose speichern | Ein | Behält bis zu 25 Anfragespuren im Arbeitsspeicher, einschließlich tatsächlich gesendeter vollständiger Prompts. Beim Ausschalten wird die aktuelle Historie geleert. |
@@ -118,8 +119,7 @@ Die Implementierung unterstützt derzeit nur Deutsch. Die Aufteilung von Mehrfac
 
 - Aktuell ist nur deutsches Rewrite implementiert und die Conversation-Entity meldet nur `de` als unterstützte Sprache.
 - Entitätsaliase und Bereiche werden ergänzt, Gerätenamen aber nicht separat in das Prompt-Vokabular aufgenommen.
-- Das Rewrite-Tokenlimit ist fest auf 64 gesetzt. Nur das Fallback-Antwortlimit ist konfigurierbar.
-- Endpunkt, Modell und API-Schlüssel lassen sich über den aktuellen Optionen-Dialog nicht ändern; die Verbindung wird bei der Einrichtung nicht geprüft. Unbekannte ältere Optionsschlüssel werden beim Speichern nicht migriert.
+- Endpunkt, Modell und API-Schlüssel lassen sich über **Reconfigure** ändern; die Verbindung wird beim Speichern nicht geprüft. Unbekannte ältere Optionsschlüssel werden beim Speichern der Optionen nicht migriert.
 - Mehrfachbefehle laufen nacheinander und können teilweise ausgeführt werden. Es gibt weder Rollback noch eine nachträgliche Zustandsprüfung.
 - Gleichzeitige Satellitenanfragen teilen den Modellserver und die Diagnose-Deque im Arbeitsspeicher. Eine integrationsweite Warteschlange oder Parallelitätsgrenze gibt es nicht.
 - Fallback und Warmup nutzen llama.cpp-spezifische Anfragefelder (`cache_prompt`, `chat_template_kwargs`, `stream_options`). Die Kompatibilität mit anderen OpenAI-kompatiblen Backends ist nicht belegt.

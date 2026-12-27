@@ -99,9 +99,14 @@ async def run():
             a=RewriteAgent(N(entry_id='id',data=dict(url=str(srv.make_url('/')),model='m',key='k'),options=dict(preview=mode=='preview',fallback=mode!='off',streaming=mode!='disabled',missing_target=True)))
             a.hass=1
             a.entity_id='conversation.assist_rewrite'
+            custom_options={**a._entry.options,"rewrite_tokens":144,"answer_tokens":192}
+            rewrite_body,_=a.request_body("Fiktiver Befehl",custom_options)
+            fallback_body,_=a.request_body("Fiktive Frage",custom_options,fallback=True)
+            assert rewrite_body["max_tokens"]==144 and fallback_body["max_tokens"]==192
             if mode=='unk_native': mode='no_match'
             out=await a._async_handle_message(Input(),log)
             row=recent[0]
+            assert row["Rewrite Tokenlimit"]==64
             assert row["_rewrite_messages"] == tuple(
                 (m["role"], m["content"]) for m in calls[0]["messages"])
             assert "FictionalVocabularySentinel" in display() and "[user]" in display()
@@ -149,7 +154,7 @@ async def run():
         w.started()
         assert w.task is None
         a._entry.options.update(warmup=True,preview=False,fallback=True,words="Extra")
-        await w.updated(None,None)
+        await w.updated(None,a._entry)
         initial=w.task
         w.enter()
         await asyncio.sleep(0)

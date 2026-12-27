@@ -34,6 +34,7 @@ class Warmup:
         self.configure()
 
     async def updated(self, hass, entry):
+        self.agent._entry = entry
         self.configure()
 
     def configure(self):

@@ -8,7 +8,7 @@ The repository starts from the supplied GitHub 0.6.0 archive. It is not a publis
 
 ## What it does
 
-- Provides a native Home Assistant conversation entity and UI setup/options flows.
+- Provides a native Home Assistant conversation entity and UI setup, reconfiguration, and options flows.
 - Sends requests to an OpenAI-compatible `/v1/chat/completions` endpoint, including llama.cpp.
 - Rewrites one German utterance without passing prior conversation history or Home Assistant tools to the model.
 - Builds a deterministic prompt vocabulary from entities exposed to Assist, their entity aliases, areas, and area aliases. The current code does not add device names as separate vocabulary entries.
@@ -52,7 +52,7 @@ The HACS repository validator and Hassfest workflows are included. HACS publicat
 2. Restart Home Assistant.
 3. Add **Assist Rewrite** from **Settings → Devices & services**.
 
-To update, back up the existing integration folder, replace it with the new folder, and restart Home Assistant. The endpoint, model, and API key stay in the config entry, but version 0.6.0 has no reconfigure step for changing them after initial setup. When options are saved, the form writes its known fields; removed or unknown legacy option keys are not migrated.
+To update, back up the existing integration folder, replace it with the new folder, and restart Home Assistant. Open the integration entry menu and choose **Reconfigure** to change the server URL/IP, model alias, or API key. Leaving the key blank keeps the saved one. Enter a complete `http://` or `https://` URL with hostname/IP, port, and `/v1`. The integration does not test connectivity while saving. When options are saved, the form writes its known fields; removed or unknown legacy option keys are not migrated.
 
 ## Configure a local llama.cpp server
 
@@ -74,11 +74,11 @@ In Home Assistant, use a base URL such as `https://llm.example.invalid/v1` (repl
 
 ## Configuration options
 
-The initial setup form stores the endpoint, model alias, and API key. The options form controls the remaining settings. The current implementation does not probe the endpoint while saving configuration.
+The initial setup and **Reconfigure** forms store the server URL, model alias, and API key. The options form controls the remaining settings. The current implementation does not probe the endpoint while saving configuration.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| API base URL | Required | OpenAI-compatible API base, normally ending in `/v1`. The integration adds `/chat/completions`. |
+| API base URL | Required | Full `http://` or `https://` URL with a hostname or IP address, port, and `/v1`. The integration adds `/chat/completions`. |
 | Model alias | `home-llama` | Model name sent in the request's `model` field. |
 | API key | Required | Sent as an HTTP Bearer token. |
 | Preview only | On | Displays the proposed command and does not call the native agent. It also prevents the knowledge fallback from running. |
@@ -88,7 +88,8 @@ The initial setup form stores the endpoint, model alias, and API key. The option
 | Knowledge fallback | Off | Allows a second model request only when rewrite returns `WISSEN`, preview is off, and the utterance is not recognized as a control request. |
 | Answer system prompt | Built-in German prompt | Prompt for short spoken knowledge answers. It receives no entity list or prior conversation. |
 | Answer temperature | `0` | Fallback request temperature, from 0 to 1. |
-| Answer token limit | `96` | Fallback output limit, from 16 to 512 tokens. The rewrite limit is currently fixed at 64 tokens in code. |
+| Rewrite token limit | `64` | Output limit for the correction request, from 16 to 512 tokens. Existing entries without this option use 64. |
+| Answer token limit | `96` | Independent fallback output limit, from 16 to 512 tokens. |
 | Stream answer | On | Enables ChatLog deltas for the final LLM fallback answer when Home Assistant provides a listener. |
 | Warm prompt cache | Off | Sends a one-shot warmup after startup or option changes. A real request cancels warmup; there is no periodic refresh. |
 | Store diagnostics | On | Keeps the last 25 request traces in process memory, including full prompts when they were sent. Disabling it clears the current history. |
@@ -118,8 +119,7 @@ The implementation is German-only today, so these English examples illustrate in
 
 - Only German rewriting is implemented and only `de` is advertised by the conversation entity.
 - Entity aliases and areas are included, but device names are not separately added to the prompt vocabulary.
-- The rewrite token cap is fixed at 64. Only the fallback answer cap is configurable.
-- Endpoint, model, and API key are not editable through the current options flow, and configuration is not connectivity-validated. Unknown legacy option keys are not migrated when the options form is saved.
+- Endpoint, model, and API key can be changed through the config-entry **Reconfigure** flow, but configuration is not connectivity-validated. Unknown legacy option keys are not migrated when the options form is saved.
 - Batch commands are sequential and can partially complete. There is no rollback or post-action state verification.
 - Multiple simultaneous satellites share the server and in-memory trace deque. There is no integration-level request queue or concurrency limit.
 - The fallback and warmup use llama.cpp-specific request fields (`cache_prompt`, `chat_template_kwargs`, and `stream_options`); compatibility with other OpenAI-compatible backends is not established.

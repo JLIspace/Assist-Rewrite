@@ -24,8 +24,8 @@ This file records the project's durable constraints for future coding sessions. 
 ## Current implementation facts
 
 - The prompt vocabulary contains exposed entity state names, entity aliases, area names, and area aliases. Device names are not separately included yet; do not document them as implemented until code and tests support that.
-- Rewrite `max_tokens` is fixed at 64; the 16–512 setting applies to the knowledge fallback only.
-- The options flow cannot currently change the endpoint, model, or API key.
+- Rewrite and fallback answer token limits are separate 16–512 settings; defaults are 64 and 96.
+- The config-entry reconfigure flow changes the endpoint or model and optionally the API key. A blank key keeps the stored key. The endpoint is not connectivity-validated.
 - The integration uses Home Assistant's ChatLog delta interface for the final fallback. Piper and a live voice satellite have not been integration-tested.
 - `tests/check.py` and `tests/rooms.py` use simulated Home Assistant interfaces; they are not native Home Assistant integration tests.
 

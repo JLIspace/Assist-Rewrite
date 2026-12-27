@@ -13,3 +13,9 @@ The following work is tracked in a separate local repository-preparation commit 
 - Added English and German project documentation, architecture audit, contributor guidance, roadmap, and agent constraints.
 - Added test dependencies, an additional offline command-planning test, HACS validation, and Hassfest validation.
 - Completed repository metadata and translation labels without changing the integration version.
+
+## Unreleased
+
+- Added Home Assistant config-entry reconfiguration for the model server address, model alias, and optional API key. Leaving the key blank retains the saved key.
+- Made rewrite and fallback answer token limits independently configurable from 16 to 512, defaulting to 64 and 96.
+- Clarified that the endpoint accepts a URL containing an IP address or hostname.

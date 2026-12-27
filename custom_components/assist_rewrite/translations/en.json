@@ -6,7 +6,7 @@
         "title": "Connect local rewriter",
         "description": "Use HTTP only on a trusted network. Disabling preview allows device control.",
         "data": {
-          "url": "API base including /v1",
+          "url": "API base URL (IP address or hostname, including port and /v1)",
           "model": "Model alias",
           "key": "API key",
           "words": "Extra hints (Assist names and areas are automatic)",
@@ -14,12 +14,22 @@
           "fallback": "LLM answers for general questions (WISSEN)",
           "answer_prompt": "Answer system prompt",
           "answer_tokens": "Answer token limit (16–512)",
+          "rewrite_tokens": "Rewrite token limit (16–512)",
           "trace_enabled": "Store up to 25 recent request traces in memory",
           "rewrite_prompt": "Rewrite system prompt (the name list is appended automatically)",
           "rewrite_temp": "Rewrite temperature",
           "answer_temp": "Knowledge answer temperature",
           "streaming": "Stream the final LLM answer to Assist",
           "warmup": "Warm the prompt cache once, 30 seconds after startup or saving"
+        }
+      },
+      "reconfigure": {
+        "title": "Update model server connection",
+        "description": "Enter the server URL with its IP address or hostname and /v1. Leave the API key blank to keep the current key.",
+        "data": {
+          "url": "API base URL (IP address or hostname, including /v1)",
+          "model": "Model alias",
+          "key": "New API key (optional)"
         }
       }
     },
@@ -38,6 +48,7 @@
           "fallback": "LLM answers for general questions (WISSEN)",
           "answer_prompt": "Answer system prompt",
           "answer_tokens": "Answer token limit (16–512)",
+          "rewrite_tokens": "Rewrite token limit (16–512)",
           "trace_enabled": "Store up to 25 recent request traces in memory",
           "rewrite_prompt": "Rewrite system prompt (the name list is appended automatically)",
           "rewrite_temp": "Rewrite temperature",

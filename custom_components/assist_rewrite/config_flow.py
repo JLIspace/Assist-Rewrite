@@ -16,6 +16,8 @@ def settings(opts):
         **{vol.Required(key, default=opts.get(key, 0)): selector.NumberSelector(
             selector.NumberSelectorConfig(min=0, max=1, step=0.05))
            for key in ("rewrite_temp", "answer_temp")},
+        vol.Required("rewrite_tokens", default=opts.get("rewrite_tokens", 64)):
+            vol.All(vol.Coerce(int), vol.Range(min=16, max=512)),
         vol.Required("fallback", default=opts.get("fallback", False)): bool,
         vol.Required("answer_prompt", default=opts.get("answer_prompt", ANSWER)):
             selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
@@ -35,9 +37,10 @@ class Flow(config_entries.ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured()
         if user_input is not None:
             options = {"preview": user_input.pop("preview"), "words": (user_input.pop("words", "") or "").strip()}
-            for k in ("warmup", "streaming", "fallback", "answer_prompt", "answer_tokens", "trace_enabled", "rewrite_prompt", "rewrite_temp", "answer_temp"):
+            for k in ("warmup", "streaming", "fallback", "answer_prompt", "answer_tokens", "rewrite_tokens", "trace_enabled", "rewrite_prompt", "rewrite_temp", "answer_temp"):
                 options[k] = user_input.pop(k)
-            return self.async_create_entry(title="Assist Rewrite", data=user_input, options=options)
+            data = {key: (user_input[key] or "").strip() for key in ("url", "model", "key")}
+            return self.async_create_entry(title="Assist Rewrite", data=data, options=options)
         return self.async_show_form(step_id="user", data_schema=vol.Schema({
             vol.Required("url"): str,
             vol.Required("model", default="home-llama"): str,
@@ -45,6 +48,23 @@ class Flow(config_entries.ConfigFlow, domain=DOMAIN):
                 selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
             **settings({}),
         }))
+
+    async def async_step_reconfigure(self, user_input=None):
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            updates = {"url": user_input["url"].strip(), "model": user_input["model"].strip()}
+            if key := (user_input.get("key") or "").strip():
+                updates["key"] = key
+            return self.async_update_and_abort(entry, data_updates=updates)
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema({
+                vol.Required("url", default=entry.data.get("url", "")): str,
+                vol.Required("model", default=entry.data.get("model", "home-llama")): str,
+                vol.Optional("key"): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+            }),
+        )
 
     @staticmethod
     @callback

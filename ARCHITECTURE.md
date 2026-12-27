@@ -32,7 +32,7 @@ The LLM is not given Home Assistant tools. Home Assistant remains responsible fo
 | Native conversation entity and UI setup | Implemented in `conversation.py` and `config_flow.py`; no live HA compatibility test yet. |
 | OpenAI-compatible Chat Completions and llama.cpp | Implemented. Request payload includes llama.cpp-oriented fields; compatibility with other servers is not established. |
 | Editable rewrite and answer prompts; separate temperatures | Implemented in options. |
-| Configurable token limit | Only answer output is configurable (16–512). Rewrite output is hardcoded to 64. |
+| Configurable token limits | Rewrite (default 64) and fallback answer (default 96) each have independent 16–512 limits. Missing legacy rewrite limit defaults to 64. |
 | Assist-exposed entity names and automatic room/area aliases | Implemented for state/entity names, entity aliases, area names, and area aliases. Device names are not separately added. |
 | Satellite room context and original request context | Implemented using satellite entity/device area lookup and `replace` on original user input. |
 | Multiple related commands | Implemented with semicolon plans, conservative checks, up to five commands, sequential native calls, stop-on-failure, and partial-result reporting. Real HA behavior is unverified. |
@@ -42,7 +42,7 @@ The LLM is not given Home Assistant tools. Home Assistant remains responsible fo
 | Prompt warmup | Implemented as a cancellable one-shot after startup/options changes; no manual action or periodic refresh. |
 | Last 25 requests and full sent prompts | Implemented in process memory, behind the diagnostic option. Contains potentially sensitive user data. |
 | Runtimes, token/cache stats, processing steps, errors, native calls | Mostly implemented in trace rows. Data depends on what the backend returns; no metric is guaranteed for every backend. |
-| Configuration preservation | Endpoint/model/key remain in entry data. There is no migration method or endpoint reconfigure flow; saving options writes the schema fields and does not preserve unknown/removed legacy options. |
+| Configuration preservation | Endpoint/model/key remain in entry data. Reconfiguration updates the server address/model and optionally key without replacing unrelated data. Saving options writes supported schema fields and does not preserve unknown/removed legacy option keys. |
 | English and German UI | German is the only advertised conversation language. Both translation files exist; English labels were mixed-language before repository preparation. |
 | IoT class | The baseline declares `local_polling`, although requests are event-driven and there is no periodic poll. The current manifest accepts this value, but its semantic fit needs owner/reviewer confirmation. |
 
@@ -58,14 +58,13 @@ The GitHub ZIP differs from the separately supplied `Assist-Rewrite-0.6.0.zip` i
 
 - Exercise preview, negation, ambiguous requests, and partial batch failures against a real Home Assistant test instance before changing the native dispatch path.
 - Audit native agent response types and current `ConversationEntity`/ChatLog APIs against the supported Home Assistant release. Current tests substitute these interfaces.
-- Add a config-entry reconfigure flow for endpoint, model, and API key; current Home Assistant guidance treats required connection settings as reconfiguration data. Coordinate it with the existing entry update listener: current guidance warns that reloading/reconfiguring entries which have update listeners is becoming an error. Verify old options remain intact through updates.
+- Run the new reconfigure flow against the supported Home Assistant release and verify the update listener receives the changed endpoint/model/key. The flow uses `async_update_and_abort` to update data without reloading the entry.
 - Validate the direct `chat_log.delta_listener` access used to buffer/replay native responses against the supported Core release. Current Core source contains the attribute, but the public conversation-entity guide documents `async_add_delta_content_stream` rather than the listener field, so this code remains source-coupled.
 - Test cancellation, timeout, malformed SSE, and simultaneous satellites against real Home Assistant lifecycle behavior. Current timeout values are 12 seconds for rewrite, 100 seconds total and 25 seconds per read for fallback, and 30 seconds for warmup.
 
 ### P1 — feature gaps and correctness
 
 - Decide whether device names should be part of the automatic vocabulary. The current prompt only collects entity names and aliases plus area names and aliases.
-- Make rewrite token limit configurable if that remains a requirement, with a migration-safe default.
 - Test Piper-TTS and voice satellite streaming end to end; document latency behavior for native-agent and multi-command responses.
 - Expand realistic config-flow, options-update, unload/reload, and concurrent-request tests.
 - Review backend-specific payload fields and provide a safe capability/configuration strategy before claiming support beyond tested llama.cpp.

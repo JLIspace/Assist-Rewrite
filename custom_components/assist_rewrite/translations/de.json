@@ -6,7 +6,7 @@
         "title": "Lokalen Satzkorrektor verbinden",
         "description": "Der Schlüssel wird in HA gespeichert. HTTP nur im vertrauenswürdigen LAN verwenden. Bei deaktivierter Vorschau darf der korrigierte Satz Geräte steuern.",
         "data": {
-          "url": "API-Basis mit /v1",
+          "url": "API-Adresse (IP oder Hostname) mit Port und /v1",
           "model": "Modellalias",
           "key": "API-Schlüssel für den lokalen Modellserver",
           "words": "Zusätzliche Hinweise (Assist-Namen und Räume kommen automatisch)",
@@ -14,12 +14,22 @@
           "fallback": "LLM-Antwort für Wissen und Unterhaltung (WISSEN)",
           "answer_prompt": "Systemprompt für Antworten",
           "answer_tokens": "Maximale Antwortlänge in Tokens (16–512)",
+          "rewrite_tokens": "Tokenlimit für Rewrite (16–512)",
           "trace_enabled": "Letzte 25 Anfragen im RAM anzeigen",
           "rewrite_prompt": "Systemprompt für die Korrektur (Namensliste folgt automatisch)",
           "rewrite_temp": "Temperatur der Korrektur",
           "answer_temp": "Temperatur der Wissensantwort",
           "streaming": "LLM-Antwort direkt an Assist streamen",
           "warmup": "Prompt-Cache automatisch vorwärmen (30 s nach Start oder Speichern)"
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung zum Modellserver ändern",
+        "description": "Serveradresse mit IP oder Hostname und /v1 eingeben. Ein leeres API-Schlüsselfeld lässt den vorhandenen Schlüssel unverändert.",
+        "data": {
+          "url": "API-Adresse (IP oder Hostname) mit Port und /v1",
+          "model": "Modellalias",
+          "key": "Neuer API-Schlüssel (optional)"
         }
       }
     },
@@ -38,6 +48,7 @@
           "fallback": "LLM-Antwort für Wissen und Unterhaltung (WISSEN)",
           "answer_prompt": "Systemprompt für Antworten",
           "answer_tokens": "Maximale Antwortlänge in Tokens (16–512)",
+          "rewrite_tokens": "Tokenlimit für Rewrite (16–512)",
           "trace_enabled": "Letzte 25 Anfragen im RAM anzeigen",
           "rewrite_prompt": "Systemprompt für die Korrektur (Namensliste folgt automatisch)",
           "rewrite_temp": "Temperatur der Korrektur",

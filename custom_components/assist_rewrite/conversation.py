@@ -72,6 +72,7 @@ class RewriteAgent(conversation.ConversationEntity):
         extra = (options.get("words") or "").strip()
         words = names + ("\nZusätzliche Hinweise:\n" + extra if extra else "")
         body = payload(data, words, text)
+        body["max_tokens"] = int(options.get("rewrite_tokens", 64))
         body["messages"][0]["content"] = (options.get("rewrite_prompt") or PROMPT).strip() + "\n" + words + RULES + context
         body["temperature"] = float(options.get("rewrite_temp", 0))
         return body, count
@@ -117,6 +118,7 @@ class RewriteAgent(conversation.ConversationEntity):
         row["Sprecherraum"] = room or "nicht zugeordnet"
         body, count = self.request_body(user_input.text, options, room=room)
         row["Freigaben"] = count
+        row["Rewrite Tokenlimit"] = body["max_tokens"]
         if options.get("trace_enabled", True):
             row["_rewrite_messages"] = tuple(
                 (m["role"], m["content"]) for m in body["messages"]

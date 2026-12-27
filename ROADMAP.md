@@ -6,9 +6,8 @@ Items are planned, not promises. Safety and verification work precedes new model
 
 - Run the integration in a supported Home Assistant test instance and record the exact Core and llama.cpp versions.
 - Verify preview, negation, ambiguous language, native response errors, partial batch failure, unload/reload, cancellation, and simultaneous satellites.
-- Add endpoint/model/key reconfiguration while preserving existing config entries.
 - Decide whether and how to add device names to the deterministic Assist vocabulary.
-- Add a configurable rewrite token cap with a migration-safe default.
+- Test independent rewrite and answer token limits against small local models and update defaults only with measured results.
 - Validate streaming timing and Piper TTS against an actual voice pipeline.
 
 ## Planned feature work
