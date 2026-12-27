@@ -1,0 +1,65 @@
+{
+  "title": "Assist Rewrite",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lokalen Satzkorrektor verbinden",
+        "description": "Der Schlüssel wird in HA gespeichert. HTTP nur im vertrauenswürdigen LAN verwenden. Bei deaktivierter Vorschau darf der korrigierte Satz Geräte steuern.",
+        "data": {
+          "url": "API-Basis mit /v1",
+          "model": "Modellalias",
+          "key": "API-Schlüssel des LXC",
+          "words": "Zusätzliche Hinweise (Assist-Namen und Räume kommen automatisch)",
+          "preview": "Nur Vorschau (keine Ausführung)",
+          "fallback": "LLM-Antwort für Wissen und Unterhaltung (WISSEN)",
+          "answer_prompt": "Systemprompt für Antworten",
+          "answer_tokens": "Maximale Antwortlänge in Tokens (16–512)",
+          "trace_enabled": "Letzte 25 Anfragen im RAM anzeigen",
+          "rewrite_prompt": "Systemprompt für die Korrektur (Namensliste folgt automatisch)",
+          "rewrite_temp": "Temperatur der Korrektur",
+          "answer_temp": "Temperatur der Wissensantwort",
+          "streaming": "LLM-Antwort direkt an Assist streamen",
+          "warmup": "Prompt-Cache automatisch vorwärmen (30 s nach Start oder Speichern)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Assist Rewrite ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "settings": {
+        "title": "Assist Rewrite",
+        "description": "Ohne Vorschau geht die Modellausgabe direkt an Assist. Eine Fehlinterpretation kann Geräte schalten.",
+        "data": {
+          "words": "Zusätzliche Hinweise (Assist-Namen und Räume kommen automatisch)",
+          "preview": "Nur Vorschau (keine Ausführung)",
+          "fallback": "LLM-Antwort für Wissen und Unterhaltung (WISSEN)",
+          "answer_prompt": "Systemprompt für Antworten",
+          "answer_tokens": "Maximale Antwortlänge in Tokens (16–512)",
+          "trace_enabled": "Letzte 25 Anfragen im RAM anzeigen",
+          "rewrite_prompt": "Systemprompt für die Korrektur (Namensliste folgt automatisch)",
+          "rewrite_temp": "Temperatur der Korrektur",
+          "answer_temp": "Temperatur der Wissensantwort",
+          "streaming": "LLM-Antwort direkt an Assist streamen",
+          "warmup": "Prompt-Cache automatisch vorwärmen (30 s nach Start oder Speichern)"
+        }
+      },
+      "init": {
+        "title": "Assist Rewrite",
+        "menu_options": {
+          "history": "Letzte Anfragen und Diagnose",
+          "settings": "Einstellungen"
+        }
+      },
+      "history": {
+        "title": "Letzte Anfragen",
+        "description": "Seite {page_num} · {count} von 25 Anfragen · Neueste zuerst. Zeiten ab Agentenstart. STT und Wiedergabe werden extern gemessen.\n\n{trace}",
+        "data": {
+          "page": "Seite öffnen oder zurück"
+        }
+      }
+    }
+  }
+}

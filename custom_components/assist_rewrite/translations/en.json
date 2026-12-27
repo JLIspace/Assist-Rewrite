@@ -1,0 +1,65 @@
+{
+  "title": "Assist Rewrite",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect local rewriter",
+        "description": "Use HTTP only on a trusted network. Disabling preview allows device control.",
+        "data": {
+          "url": "API base including /v1",
+          "model": "Model alias",
+          "key": "API key",
+          "words": "Extra hints (Assist names and areas are automatic)",
+          "preview": "Preview only",
+          "fallback": "LLM answers for general questions (WISSEN)",
+          "answer_prompt": "Answer system prompt",
+          "answer_tokens": "Answer token limit (16–512)",
+          "trace_enabled": "Letzte 25 Anfragen im RAM anzeigen",
+          "rewrite_prompt": "Systemprompt für die Korrektur (Namensliste folgt automatisch)",
+          "rewrite_temp": "Temperatur der Korrektur",
+          "answer_temp": "Temperatur der Wissensantwort",
+          "streaming": "LLM-Antwort direkt an Assist streamen",
+          "warmup": "Prompt-Cache automatisch vorwärmen (30 s nach Start oder Speichern)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "settings": {
+        "title": "Assist Rewrite",
+        "description": "Disabling preview sends model output directly to Assist and can trigger unwanted actions.",
+        "data": {
+          "words": "Extra hints (Assist names and areas are automatic)",
+          "preview": "Preview only",
+          "fallback": "LLM answers for general questions (WISSEN)",
+          "answer_prompt": "Answer system prompt",
+          "answer_tokens": "Answer token limit (16–512)",
+          "trace_enabled": "Letzte 25 Anfragen im RAM anzeigen",
+          "rewrite_prompt": "Systemprompt für die Korrektur (Namensliste folgt automatisch)",
+          "rewrite_temp": "Temperatur der Korrektur",
+          "answer_temp": "Temperatur der Wissensantwort",
+          "streaming": "LLM-Antwort direkt an Assist streamen",
+          "warmup": "Prompt-Cache automatisch vorwärmen (30 s nach Start oder Speichern)"
+        }
+      },
+      "init": {
+        "title": "Assist Rewrite",
+        "menu_options": {
+          "history": "Letzte Anfragen und Diagnose",
+          "settings": "Einstellungen"
+        }
+      },
+      "history": {
+        "title": "Letzte Anfragen",
+        "description": "Seite {page_num} · {count} von 25 Anfragen · Neueste zuerst. Zeiten ab Agentenstart. STT und Wiedergabe werden extern gemessen.\n\n{trace}",
+        "data": {
+          "page": "Seite öffnen oder zurück"
+        }
+      }
+    }
+  }
+}
