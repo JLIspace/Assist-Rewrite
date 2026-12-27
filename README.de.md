@@ -1,3 +1,5 @@
+![Assist Rewrite Logo](brand/logo.png)
+
 # Assist Rewrite
 
 [English documentation](README.md) · [Issues](https://github.com/JLIspace/Assist-Rewrite/issues)
