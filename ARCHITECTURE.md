@@ -23,7 +23,7 @@ The LLM is not given Home Assistant tools. Home Assistant remains responsible fo
 | `vocabulary.py` | Assist exposure filter, entity and area names/aliases, satellite-area lookup. |
 | `streaming.py` | SSE/JSON response parsing, fallback text gates, and timing/token metrics. |
 | `warmup.py` | Cancellable one-shot prompt-cache warmup and retry. |
-| `trace.py` | 25-entry process-memory history and full prompt display. |
+| `trace.py` | 25-entry process-memory history, visual request separators, and separate prompt/response blocks with available token, cache, and speed metrics. |
 
 ## Feature audit against the requested project description
 

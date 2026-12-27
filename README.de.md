@@ -94,7 +94,7 @@ Die Ersteinrichtung und **Reconfigure** speichern Server-URL, Modellalias und AP
 | Antwort-Tokenlimit | `96` | Unabhängiges Ausgabelimit des Fallbacks zwischen 16 und 512 Tokens. |
 | Antwort streamen | Ein | Aktiviert ChatLog-Deltas für die abschließende LLM-Fallback-Antwort, falls Home Assistant einen Listener bereitstellt. |
 | Prompt-Cache vorwärmen | Aus | Einmaliger Warmup nach Start oder Optionsänderung. Eine echte Anfrage bricht das Warmup ab; es gibt kein regelmäßiges Nachladen. |
-| Diagnose speichern | Ein | Behält bis zu 25 Anfragespuren im Arbeitsspeicher, einschließlich tatsächlich gesendeter vollständiger Prompts. Beim Ausschalten wird die aktuelle Historie geleert. |
+| Diagnose speichern | Ein | Behält bis zu 25 Anfragespuren im Arbeitsspeicher. Prompts und Modellantworten stehen in getrennten Codeblöcken; Prompt-/Cache- und Ausgabe-/Geschwindigkeitswerte erscheinen, wenn der Endpunkt sie meldet. Anfragen sind optisch getrennt. Beim Ausschalten wird die Historie geleert. |
 
 ## Beispielhafte Spracheingaben
 

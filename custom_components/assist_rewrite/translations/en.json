@@ -66,7 +66,7 @@
       },
       "history": {
         "title": "Recent requests",
-        "description": "Page {page_num} · {count} of 25 requests · Newest first. Times start at agent invocation. Speech recognition and playback are measured separately.\n\n{trace}",
+        "description": "Page {page_num} · {count} of 25 requests · Newest first. Times start at agent invocation. Speech recognition and playback are measured separately. Prompts and model replies appear separately; token, cache, and speed metrics appear when the endpoint reports them.\n\n{trace}",
         "data": {
           "page": "Open page or go back"
         }

@@ -2,6 +2,12 @@
 
 This project follows a small Keep a Changelog style.
 
+## [0.6.3] - 2026-12-27
+
+### Changed
+
+- Improved request diagnostics with visually separated entries, individual prompt and model-response code blocks, and available token, cache, and generation-speed metrics.
+
 ## [0.6.2] - 2026-12-27
 
 ### Changed

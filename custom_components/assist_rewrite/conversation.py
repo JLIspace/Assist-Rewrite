@@ -145,7 +145,27 @@ class RewriteAgent(conversation.ConversationEntity):
             row["Rewrite ms"] = round((monotonic()-start)*1000)
         usage = result.get("usage") or {}
         cached = usage.get("prompt_tokens_details") or {}
-        row["Tokens / Cache"] = f"{usage.get('prompt_tokens', '?')} / {cached.get('cached_tokens', '?')}"
+        timings = result.get("timings") or {}
+        prompt_tokens = usage.get("prompt_tokens")
+        if prompt_tokens is None:
+            prompt_tokens = timings.get("prompt_n")
+        cached_tokens = cached.get("cached_tokens")
+        if cached_tokens is None:
+            cached_tokens = timings.get("cache_n")
+        response_tokens = usage.get("completion_tokens")
+        if response_tokens is None:
+            response_tokens = timings.get("predicted_n")
+        server_rate = timings.get("predicted_per_second")
+        elapsed_rate = None
+        if isinstance(response_tokens, (int, float)) and row["Rewrite ms"]:
+            elapsed_rate = round(response_tokens * 1000 / row["Rewrite ms"], 2)
+        row["_rewrite_stats"] = {
+            "prompt_tokens": prompt_tokens,
+            "cached_tokens": cached_tokens,
+            "response_tokens": response_tokens,
+            "server_tokens_per_second": server_rate,
+            "end_to_end_tokens_per_second": elapsed_rate,
+        }
         _LOGGER.debug("Rewrite ms=%s exposed=%s", row["Rewrite ms"], count)
         if not sentence:
             return reply("Bitte formuliere die Anfrage noch einmal.")

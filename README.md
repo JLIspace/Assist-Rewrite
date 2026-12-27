@@ -94,7 +94,7 @@ The initial setup and **Reconfigure** forms store the server URL, model alias, a
 | Answer token limit | `96` | Independent fallback output limit, from 16 to 512 tokens. |
 | Stream answer | On | Enables ChatLog deltas for the final LLM fallback answer when Home Assistant provides a listener. |
 | Warm prompt cache | Off | Sends a one-shot warmup after startup or option changes. A real request cancels warmup; there is no periodic refresh. |
-| Store diagnostics | On | Keeps the last 25 request traces in process memory, including full prompts when they were sent. Disabling it clears the current history. |
+| Store diagnostics | On | Keeps the last 25 request traces in process memory. Prompts and model replies appear in separate code blocks, with prompt/cache and output/speed metrics when the endpoint reports them. Requests are separated visually. Disabling diagnostics clears the current history. |
 
 ## Example utterances
 

@@ -12,10 +12,19 @@ def ms(start):
 def metrics(event, row):
     usage = event.get("usage") or {}
     timings = event.get("timings") or {}
+    prompt_tokens = usage.get("prompt_tokens")
+    if prompt_tokens is None:
+        prompt_tokens = timings.get("prompt_n")
+    response_tokens = usage.get("completion_tokens")
+    if response_tokens is None:
+        response_tokens = timings.get("predicted_n")
+    cached_tokens = (usage.get("prompt_tokens_details") or {}).get("cached_tokens")
+    if cached_tokens is None:
+        cached_tokens = timings.get("cache_n")
     for key, value in (
-        ("Antworttokens", usage.get("completion_tokens", timings.get("predicted_n"))),
-        ("Fallback Prompt", usage.get("prompt_tokens")),
-        ("Fallback Cache", (usage.get("prompt_tokens_details") or {}).get("cached_tokens", timings.get("cache_n"))),
+        ("Antworttokens", response_tokens),
+        ("Fallback Prompt", prompt_tokens),
+        ("Fallback Cache", cached_tokens),
         ("Generierung t/s (Server)", timings.get("predicted_per_second")),
     ):
         if isinstance(value, (int, float)):

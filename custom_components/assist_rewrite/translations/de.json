@@ -66,7 +66,7 @@
       },
       "history": {
         "title": "Letzte Anfragen",
-        "description": "Seite {page_num} · {count} von 25 Anfragen · Neueste zuerst. Zeiten ab Agentenstart. STT und Wiedergabe werden extern gemessen.\n\n{trace}",
+        "description": "Seite {page_num} · {count} von 25 Anfragen · Neueste zuerst. Zeiten ab Agentenstart. STT und Wiedergabe werden extern gemessen. Prompts und Modellantworten erscheinen getrennt; Token-, Cache- und Geschwindigkeitswerte nur, wenn der Endpunkt sie meldet.\n\n{trace}",
         "data": {
           "page": "Seite öffnen oder zurück"
         }
