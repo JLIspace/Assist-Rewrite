@@ -1,12 +1,13 @@
 {
   "domain": "assist_rewrite",
   "name": "Assist Rewrite",
-  "version": "0.6.0",
+  "codeowners": ["@JLIspace"],
   "config_flow": true,
   "dependencies": ["conversation"],
-  "codeowners": [],
-  "documentation": "https://www.home-assistant.io/integrations/conversation/",
-  "iot_class": "local_polling",
+  "documentation": "https://github.com/JLIspace/Assist-Rewrite/blob/main/README.md",
   "integration_type": "service",
-  "requirements": []
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/JLIspace/Assist-Rewrite/issues",
+  "requirements": [],
+  "version": "0.6.0"
 }

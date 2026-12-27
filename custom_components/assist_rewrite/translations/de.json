@@ -8,7 +8,7 @@
         "data": {
           "url": "API-Basis mit /v1",
           "model": "Modellalias",
-          "key": "API-Schlüssel des LXC",
+          "key": "API-Schlüssel für den lokalen Modellserver",
           "words": "Zusätzliche Hinweise (Assist-Namen und Räume kommen automatisch)",
           "preview": "Nur Vorschau (keine Ausführung)",
           "fallback": "LLM-Antwort für Wissen und Unterhaltung (WISSEN)",

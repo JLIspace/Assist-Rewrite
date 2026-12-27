@@ -44,7 +44,7 @@ async def native(i):
     log.delta_listener(log,{'content':'native'})
     return N(response=N(as_dict=lambda:dict(response_type='error' if code else 'action_done',
              speech={'plain':{'speech':'native'}},data=dict(code=code))),conversation_id='1')
-sys.modules.update({'fake':N(__spec__=None,__path__=[str(root)]),'fake.vocabulary':N(vocabulary=lambda h:('SecretRoom',1),speaker_room=lambda h,u:'Büro',area_names=lambda h:{'küche','wohnzimmer'}),'homeassistant':N(),'homeassistant.components':N(conversation=N(HOME_ASSISTANT_AGENT='native',ConversationEntity=object,ConversationEntityFeature=N(CONTROL=1),ConversationResult=N,async_get_agent=lambda *a:N(async_process=native))),'homeassistant.helpers':N(intent=N(IntentResponse=Speech,IntentResponseType=N(QUERY_ANSWER='query_answer'))),'homeassistant.helpers.aiohttp_client':N(async_get_clientsession=lambda _:session)})
+sys.modules.update({'fake':N(__spec__=None,__path__=[str(root)]),'fake.vocabulary':N(vocabulary=lambda h:('FictionalVocabularySentinel',1),speaker_room=lambda h,u:'FixtureSatelliteArea',area_names=lambda h:{'küche','wohnzimmer'}),'homeassistant':N(),'homeassistant.components':N(conversation=N(HOME_ASSISTANT_AGENT='native',ConversationEntity=object,ConversationEntityFeature=N(CONTROL=1),ConversationResult=N,async_get_agent=lambda *a:N(async_process=native))),'homeassistant.helpers':N(intent=N(IntentResponse=Speech,IntentResponseType=N(QUERY_ANSWER='query_answer'))),'homeassistant.helpers.aiohttp_client':N(async_get_clientsession=lambda _:session)})
 from fake.conversation import RewriteAgent
 from fake.trace import recent, display
 
@@ -60,7 +60,7 @@ async def server(request):
     if len(calls)==1:
         assert not body['stream']
         return full(rewrite)
-    assert 'SecretRoom' not in str(body) and 'tools' not in body
+    assert 'FictionalVocabularySentinel' not in str(body) and 'tools' not in body
     assert body['messages'][1]['content']==Input.text
     if not body['stream'] or mode=='json':return full('Antwort.')
     if mode=='bad':return web.Response(status=500)
@@ -104,7 +104,7 @@ async def run():
             row=recent[0]
             assert row["_rewrite_messages"] == tuple(
                 (m["role"], m["content"]) for m in calls[0]["messages"])
-            assert "SecretRoom" in display() and "[user]" in display()
+            assert "FictionalVocabularySentinel" in display() and "[user]" in display()
             assert len(invoked)==int(rewrite!='WISSEN')
             assert len(calls)==(1 if mode in ('native','failure','preview','off','missing','no_match') else 2)
             if mode=='gate':
@@ -120,7 +120,7 @@ async def run():
                 if mode=='drop':assert 'unterbrochen' in out.response.text
                 if mode=='limit':assert 'gekürzt' in out.response.text
             assert log.delta_listener
-        assert "Standort des Sprachgeräts: Büro" in display()
+        assert "Standort des Sprachgeräts: FixtureSatelliteArea" in display()
         mode='multi'
         a._entry.options.update(fallback=True,preview=False)
         for rewrite,text,code,n in [
@@ -156,14 +156,14 @@ async def run():
         assert initial.cancelled() and not calls
         w.leave()
         await w.task
-        assert len(calls)==2 and "SecretRoom" not in str(calls[0])
-        assert "SecretRoom" in str(calls[1]) and "Extra" in str(calls[1])
+        assert len(calls)==2 and "FictionalVocabularySentinel" not in str(calls[0])
+        assert "FictionalVocabularySentinel" in str(calls[1]) and "Extra" in str(calls[1])
         assert list(recent)==before
         calls.clear()
         a._entry.options.update(fallback=False)
         w.configure()
         await w.task
-        assert len(calls)==1 and "SecretRoom" in str(calls[0])
+        assert len(calls)==1 and "FictionalVocabularySentinel" in str(calls[0])
         w.configure()
         w.close()
         await asyncio.sleep(0)

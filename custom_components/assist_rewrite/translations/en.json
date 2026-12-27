@@ -14,12 +14,12 @@
           "fallback": "LLM answers for general questions (WISSEN)",
           "answer_prompt": "Answer system prompt",
           "answer_tokens": "Answer token limit (16–512)",
-          "trace_enabled": "Letzte 25 Anfragen im RAM anzeigen",
-          "rewrite_prompt": "Systemprompt für die Korrektur (Namensliste folgt automatisch)",
-          "rewrite_temp": "Temperatur der Korrektur",
-          "answer_temp": "Temperatur der Wissensantwort",
-          "streaming": "LLM-Antwort direkt an Assist streamen",
-          "warmup": "Prompt-Cache automatisch vorwärmen (30 s nach Start oder Speichern)"
+          "trace_enabled": "Store up to 25 recent request traces in memory",
+          "rewrite_prompt": "Rewrite system prompt (the name list is appended automatically)",
+          "rewrite_temp": "Rewrite temperature",
+          "answer_temp": "Knowledge answer temperature",
+          "streaming": "Stream the final LLM answer to Assist",
+          "warmup": "Warm the prompt cache once, 30 seconds after startup or saving"
         }
       }
     },
@@ -38,26 +38,26 @@
           "fallback": "LLM answers for general questions (WISSEN)",
           "answer_prompt": "Answer system prompt",
           "answer_tokens": "Answer token limit (16–512)",
-          "trace_enabled": "Letzte 25 Anfragen im RAM anzeigen",
-          "rewrite_prompt": "Systemprompt für die Korrektur (Namensliste folgt automatisch)",
-          "rewrite_temp": "Temperatur der Korrektur",
-          "answer_temp": "Temperatur der Wissensantwort",
-          "streaming": "LLM-Antwort direkt an Assist streamen",
-          "warmup": "Prompt-Cache automatisch vorwärmen (30 s nach Start oder Speichern)"
+          "trace_enabled": "Store up to 25 recent request traces in memory",
+          "rewrite_prompt": "Rewrite system prompt (the name list is appended automatically)",
+          "rewrite_temp": "Rewrite temperature",
+          "answer_temp": "Knowledge answer temperature",
+          "streaming": "Stream the final LLM answer to Assist",
+          "warmup": "Warm the prompt cache once, 30 seconds after startup or saving"
         }
       },
       "init": {
         "title": "Assist Rewrite",
         "menu_options": {
-          "history": "Letzte Anfragen und Diagnose",
-          "settings": "Einstellungen"
+          "history": "Recent requests and diagnostics",
+          "settings": "Settings"
         }
       },
       "history": {
-        "title": "Letzte Anfragen",
-        "description": "Seite {page_num} · {count} von 25 Anfragen · Neueste zuerst. Zeiten ab Agentenstart. STT und Wiedergabe werden extern gemessen.\n\n{trace}",
+        "title": "Recent requests",
+        "description": "Page {page_num} · {count} of 25 requests · Newest first. Times start at agent invocation. Speech recognition and playback are measured separately.\n\n{trace}",
         "data": {
-          "page": "Seite öffnen oder zurück"
+          "page": "Open page or go back"
         }
       }
     }
