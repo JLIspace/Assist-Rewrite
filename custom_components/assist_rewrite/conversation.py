@@ -7,11 +7,11 @@ from homeassistant.components import conversation
 from homeassistant.helpers import intent
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .rewrite import PROMPT, ANSWER, extract, payload
+from .rewrite import PROMPT, ANSWER, extract, classify, payload
 from .streaming import generate
 from .trace import start_trace, recent
 from .vocabulary import vocabulary, speaker_room, area_names
-from .commands import RULES, plan, plan_is_control
+from .commands import RULES, plan, plan_is_control, requires_live_data
 from .warmup import Warmup
 
 _LOGGER = logging.getLogger(__name__)
@@ -135,9 +135,16 @@ class RewriteAgent(conversation.ConversationEntity):
                     _LOGGER.warning("Rewrite HTTP %s", resp.status)
                     return reply("Der lokale Sprachdienst meldet einen Fehler.")
                 result = await resp.json()
-                sentence = extract(result)
+                raw_sentence = extract(result)
                 row["Rewrite roh"] = result["choices"][0]["message"].get("content")
-                row["Geändert"] = "verworfen" if not sentence else ("ja" if sentence.strip() != user_input.text.strip() else "nein")
+                category, sentence = classify(raw_sentence)
+                row["Rewrite-Kategorie"] = category
+                if category == "UNKLAR":
+                    row["Geändert"] = "verworfen"
+                elif category == "WISSEN":
+                    row["Geändert"] = "ja"
+                else:
+                    row["Geändert"] = "ja" if sentence.strip() != user_input.text.strip() else "nein"
         except (aiohttp.ClientError, TimeoutError, ValueError, KeyError, TypeError, IndexError, AttributeError) as err:
             _LOGGER.warning("Rewrite failed (%s)", type(err).__name__)
             return reply("Die Sprachkorrektur ist gerade nicht verfügbar.")
@@ -167,9 +174,10 @@ class RewriteAgent(conversation.ConversationEntity):
             "end_to_end_tokens_per_second": elapsed_rate,
         }
         _LOGGER.debug("Rewrite ms=%s exposed=%s", row["Rewrite ms"], count)
-        if not sentence:
+        if category == "UNKLAR":
             return reply("Bitte formuliere die Anfrage noch einmal.")
-        if sentence.strip().upper().rstrip(".!?") != "WISSEN":
+        if category in ("STEUERUNG", "ABFRAGE"):
+            row["Prüfung"] = "Home-Assistant-Abfrage" if category == "ABFRAGE" else "Home-Assistant-Steuerung"
             commands = plan(user_input.text, sentence, area_names(self.hass))
             if not commands:
                 row["Prüfung"] = "Aufteilung oder Verneinung unsicher"
@@ -246,6 +254,44 @@ class RewriteAgent(conversation.ConversationEntity):
         if plan_is_control(user_input.text):
             row["Prüfung"] = "Keine Wissensantwort auf Schaltbefehl"
             return reply("Bitte formuliere den Befehl noch einmal.")
+        if requires_live_data(user_input.text):
+            row["Prüfung"] = "Live-Daten nur über den nativen Home-Assistant-Agenten"
+            if preview:
+                row["Quelle"] = "Vorschau"
+                return reply("Vorschau. Live-Abfrage an Home Assistant: " + user_input.text)
+            native = conversation.async_get_agent(self.hass, TARGET)
+            if native is None or native is self:
+                row["HA-Typ"] = "nicht verfügbar"
+                return reply("Der Home-Assistant-Agent ist nicht verfügbar.")
+            row["Quelle"] = "Home Assistant"
+            row["HA-Eingabe"] = user_input.text
+            listener = getattr(chat_log, "delta_listener", None)
+            held = []
+            if listener is not None:
+                chat_log.delta_listener = lambda log, delta: held.append((log, delta))
+            start = monotonic()
+            try:
+                result = await native.async_process(replace(user_input, agent_id=TARGET))
+                response = result.response.as_dict()
+                details = response.get("data") or {}
+                row["HA-Typ"] = response.get("response_type")
+                row["HA-Code"] = details.get("code") or "–"
+                row["HA-Antwort"] = (((response.get("speech") or {}).get("plain") or {}).get("speech")
+                                      or "Home Assistant hat keine Antwort geliefert.")
+                row["Ausgabe"] = row["HA-Antwort"]
+            except Exception as err:
+                _LOGGER.warning("Live data request failed (%s)", type(err).__name__)
+                row["HA-Typ"] = "error"
+                row["HA-Code"] = type(err).__name__
+                return reply("Die Live-Abfrage an Home Assistant ist fehlgeschlagen.")
+            finally:
+                if listener is not None:
+                    chat_log.delta_listener = listener
+                row["HA ms"] = round((monotonic()-start)*1000)
+            if listener is not None:
+                for log, delta in held:
+                    listener(log, delta)
+            return result
         result = reply("Bitte formuliere die Anfrage noch einmal.")
         if preview or not options.get("fallback", False):
             row["Fallback"] = "Vorschau oder deaktiviert"

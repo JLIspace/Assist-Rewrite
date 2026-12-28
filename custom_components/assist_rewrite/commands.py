@@ -3,9 +3,14 @@ import re
 
 RULES = """
 Ausgabe für Assist, diese Regeln haben Vorrang:
-Bei allgemeinen Fragen, Unterhaltung oder kreativen Wünschen ohne Hausbezug gib nur WISSEN aus.
-Bei Unsicherheit, verneinten Aktionen oder unklaren Zielen gib nur UNKLAR aus.
-Bei Hausbezug gib nur den korrigierten Assist-Satz aus.
+Ordne jede Eingabe nach den Fähigkeiten von Home Assistant Assist ein:
+- Home Assistant kann nur verfügbare Entitäten verwenden, die für Assist freigegeben sind. Erfinde keine Ziele oder Datenquellen.
+- Geräte bedienen oder verändern: gib `STEUERUNG: ` und danach den korrigierten Befehl aus.
+- Aktuelle Zustände, Messwerte oder Wetter aus Home Assistant abfragen: gib `ABFRAGE: ` und danach die korrigierte Frage aus.
+- Allgemeinwissen, Unterhaltung oder kreative Wünsche ohne aktuelle Home-Assistant-Daten: gib nur `WISSEN` aus.
+- Bei Mehrdeutigkeit, unklarer Absicht oder benötigten aktuellen externen Daten ohne Home-Assistant-Quelle: gib nur `UNKLAR` aus.
+Das Rewrite-Modell selbst hat weder Zugriff auf Home-Assistant-Zustände noch auf das Internet. Es beantwortet keine Abfragen; `STEUERUNG` und `ABFRAGE` werden vom nativen Home-Assistant-Agenten verarbeitet.
+Gib bei `STEUERUNG` und `ABFRAGE` genau ein Präfix und danach nur den korrigierten Satz aus.
 Mehrere ausdrücklich gewünschte Schaltungen in einer Zeile durch Semikolon trennen.
 Wiederhole das Verb pro Ziel. Beispiel: Licht und Kaffeemaschine einschalten → Licht einschalten; Kaffeemaschine einschalten
 Bei zwei Räumen wiederhole das Gerät. Keine zusätzlichen Ziele. Keine Aufteilung von Bedingungen.
@@ -109,3 +114,16 @@ def plan_is_control(text):
     target = r"\b\w*(?:licht|lampe|rollladen|rollo|jalousie|heizung|thermostat|klima|steckdose|schalter|maschine|markise|lüfter|temperatur)\w*\b"
     setting = r"%|\d|\b(?:prozent|grad|stufe|helligkeit|position|temperatur)\b"
     return bool(re.search(target, text, re.I) and re.search(setting, text, re.I))
+
+
+def requires_live_data(text):
+    """Return whether an utterance asks for weather or a current measurement."""
+    if re.search(r"\b(?:wetterbericht|wettervorhersage|wetterprognose|wetterlage|regenradar)\b", text, re.I):
+        return True
+    if re.search(r"\bwetter\b", text, re.I) and re.search(
+        r"\b(?:aktuell\w*|momentan|jetzt|derzeit|heute|morgen|gerade|wie|wird)\b", text, re.I
+    ):
+        return True
+    metric = r"\b(?:temperatur|außentemperatur|luftfeuchtigkeit|feuchtigkeit|luftdruck|verbrauch|leistung|co2|luftqualität|wind|niederschlag|warm|kalt)\b"
+    current = r"\b(?:aktuell\w*|momentan|jetzt|derzeit|heute|gerade|wieviel|viel|wert|anzeige|zeigt|beträgt)\b"
+    return bool(re.search(metric, text, re.I) and re.search(current, text, re.I))

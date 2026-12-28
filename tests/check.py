@@ -31,6 +31,12 @@ class Log:
 
 async def native(i):
     assert i.satellite_id=='tech'
+    if mode in ('live','query'):
+        assert i.text=='Aktuelles Wetter.'
+        invoked.append(i)
+        log.delta_listener(log,{'content':'native'})
+        return N(response=N(as_dict=lambda:dict(response_type='query_answer',
+            speech={'plain':{'speech':'Live-Antwort von Home Assistant'}},data={})),conversation_id='1')
     if mode=='multi':
         invoked.append(i.text)
         err=len(invoked)==2 and code
@@ -90,35 +96,52 @@ async def run():
     app=web.Application()
     app.router.add_post('/chat/completions',server)
     async with TestServer(app) as srv, ClientSession() as session:
-        for mode in ('gate','native','unknown','bad','limit','drop','json','disabled','preview','missing','failure','no_match','unk_native','off'):
+        for mode in ('gate','native','unknown','bad','limit','drop','json','disabled','preview','missing','failure','no_match','unk_native','off','live','live_preview','query'):
             log=Log()
             received,gate=asyncio.Event(),asyncio.Event()
             calls,invoked=[],[]
-            rewrite='WISSEN' if mode not in ('native','missing','failure','no_match','unk_native') else 'Test'
+            rewrite=('ABFRAGE: Aktuelles Wetter.' if mode=='query' else
+                     'WISSEN' if mode not in ('native','missing','failure','no_match','unk_native') else 'Test')
             code={'missing':'no_valid_targets','failure':'failed_to_handle','no_match':'no_intent_match','unk_native':'no_intent_match'}.get(mode,'')
-            a=RewriteAgent(N(entry_id='id',data=dict(url=str(srv.make_url('/')),model='m',key='k'),options=dict(preview=mode=='preview',fallback=mode!='off',streaming=mode!='disabled',missing_target=True)))
+            a=RewriteAgent(N(entry_id='id',data=dict(url=str(srv.make_url('/')),model='m',key='k'),options=dict(preview=mode in ('preview','live_preview'),fallback=mode!='off',streaming=mode!='disabled',missing_target=True)))
             a.hass=1
             a.entity_id='conversation.assist_rewrite'
             custom_options={**a._entry.options,"rewrite_tokens":144,"answer_tokens":192}
             rewrite_body,_=a.request_body("Fiktiver Befehl",custom_options)
             fallback_body,_=a.request_body("Fiktive Frage",custom_options,fallback=True)
             assert rewrite_body["max_tokens"]==144 and fallback_body["max_tokens"]==192
+            rules=rewrite_body["messages"][0]["content"]
+            assert "STEUERUNG:" in rules and "ABFRAGE:" in rules and "WISSEN" in rules
             if mode=='unk_native': mode='no_match'
-            out=await a._async_handle_message(Input(),log)
+            request_input=Input(text='Aktuelles Wetter.') if mode in ('live','live_preview') else Input()
+            out=await a._async_handle_message(request_input,log)
             row=recent[0]
             assert row["Rewrite Tokenlimit"]==64
             assert row["_rewrite_messages"] == tuple(
                 (m["role"], m["content"]) for m in calls[0]["messages"])
             assert "FictionalVocabularySentinel" in display() and "[user]" in display()
-            assert len(invoked)==int(rewrite!='WISSEN')
-            assert len(calls)==(1 if mode in ('native','failure','preview','off','missing','no_match') else 2)
+            assert row['Rewrite-Kategorie']==('WISSEN' if rewrite=='WISSEN' else 'ABFRAGE' if mode=='query' else 'STEUERUNG')
+            assert len(invoked)==int(rewrite!='WISSEN' or mode=='live')
+            assert len(calls)==(1 if mode in ('native','failure','preview','off','missing','no_match','live','live_preview','query') else 2)
+            if mode in ('live','query'):
+                assert log.items==[{'content':'native'}]
+                assert out.response.as_dict()['speech']['plain']['speech']=='Live-Antwort von Home Assistant'
+                assert recent[0]['Quelle']=='Home Assistant'
+                assert recent[0]['HA-Eingabe']=='Aktuelles Wetter.'
+                assert recent[0]['Fallback']=='nicht aufgerufen'
+                assert len(calls)==1
+                assert recent[0]['Rewrite-Kategorie']==('WISSEN' if mode=='live' else 'ABFRAGE')
+            if mode=='live_preview':
+                assert not invoked and len(calls)==1 and not log.items
+                assert recent[0]['Quelle']=='Vorschau'
+                assert out.response.text=='Vorschau. Live-Abfrage an Home Assistant: Aktuelles Wetter.'
             if mode=='gate':
                 assert '### Fallback' in display() and '### Rewrite' in display()
                 assert '**Prompt-Tokens:**' in display() and '**LLM-Antwort**' in display()
                 assert gate.is_set() and row['Antworttokens']==11 and row['Generierung t/s (Server)']==11.32
                 print('First HA text before second HTTP chunk verified')
-            if mode in ('unknown','bad','preview','off'):assert not log.items
-            elif mode in ('native','failure','missing','no_match'):assert log.items==[{'content':'native'}]
+            if mode in ('unknown','bad','preview','off','live_preview'):assert not log.items
+            elif mode in ('native','failure','missing','no_match','live','query'):assert log.items==[{'content':'native'}]
             elif mode=='disabled':assert not log.items and out.response.text=='Antwort.'
             else:
                 assert ''.join(p.get('content','') for p in log.items)==out.response.text
@@ -190,5 +213,5 @@ async def run():
         assert display(page).count(long + "\n[user]\nHallo") == 5
         assert "~~~~text" in display(page)
     assert len(recent)==25 and 'id: 29' in display() and 'id: 5' in display(4)
-    print('14 paths and history OK')
+    print('16 paths and history OK')
 asyncio.run(run())

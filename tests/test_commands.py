@@ -10,6 +10,7 @@ commands = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(commands)
 plan = commands.plan
 plan_is_control = commands.plan_is_control
+requires_live_data = commands.requires_live_data
 
 
 class CommandPlanTests(unittest.TestCase):
@@ -52,6 +53,11 @@ class CommandPlanTests(unittest.TestCase):
     def test_percentage_lamp_fragment_is_still_control_context(self):
         self.assertTrue(plan_is_control("Es Zimmerlampe dreißig Prozent."))
         self.assertFalse(plan_is_control("Was sind dreißig Prozent von hundert?"))
+
+    def test_weather_queries_require_live_data(self):
+        self.assertTrue(requires_live_data("Aktuelles Wetter."))
+        self.assertTrue(requires_live_data("Wie warm ist es gerade?"))
+        self.assertFalse(requires_live_data("Wie entsteht Regen?"))
 
 
 if __name__ == "__main__":

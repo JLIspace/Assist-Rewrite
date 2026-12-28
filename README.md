@@ -18,7 +18,7 @@ The repository starts from the supplied GitHub 0.6.0 archive. It is not a publis
 - Sends the rewritten text to Home Assistant's native conversation agent with the original request context.
 - Supports a preview mode, guarded multi-command splitting, an optional knowledge fallback, final-answer streaming through Home Assistant's ChatLog delta API, optional prompt warmup, and an in-memory trace of up to 25 requests.
 
-The LLM does not get Home Assistant tools or call device services. It returns plain text or the internal signals `WISSEN` and `UNKLAR`. Home Assistant's native agent remains responsible for intent parsing and device execution. This keeps the rewrite prompt small and avoids a second classification request.
+The rewrite model gets no Home Assistant tools and cannot call device services. It selects `STEUERUNG` for device actions, `ABFRAGE` for current Home Assistant states and measurements, `WISSEN` for general questions, or `UNKLAR` when intent or available data is unclear. Only general knowledge goes to the knowledge fallback; the native Home Assistant agent handles controls and live queries. The rewrite model cannot see live states or answer Home Assistant queries itself.
 
 ## Request flow
 
@@ -87,7 +87,7 @@ The initial setup and **Reconfigure** forms store the server URL, model alias, a
 | Extra hints | Empty | Optional text appended to the automatically collected entity and area vocabulary. |
 | Rewrite system prompt | Built-in German prompt | Prompt for reconstructing the utterance. Automatic vocabulary and fixed safety rules are appended after it. |
 | Rewrite temperature | `0` | Rewrite request temperature, from 0 to 1. |
-| Knowledge fallback | Off | Allows a second model request only when rewrite returns `WISSEN`, preview is off, and the input is not a control request or an incomplete device-setting phrase such as a lamp plus a percentage. |
+| Knowledge fallback | Off | Allows a second model request for general questions when rewrite returns `WISSEN`. Detected weather and current measurement queries go to Home Assistant's native agent when preview is off, even if knowledge fallback is disabled. |
 | Answer system prompt | Built-in German prompt | Prompt for short spoken knowledge answers. It receives no entity list or prior conversation. |
 | Answer temperature | `0` | Fallback request temperature, from 0 to 1. |
 | Rewrite token limit | `64` | Output limit for the correction request, from 16 to 512 tokens. Existing entries without this option use 64. |

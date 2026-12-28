@@ -4,10 +4,11 @@
 
 1. Home Assistant invokes the integration's `ConversationEntity`.
 2. The integration resolves the satellite area, gathers the current Assist-exposed entity vocabulary, and sends one non-streaming rewrite request to the configured OpenAI-compatible endpoint.
-3. The response is accepted as one text line or `WISSEN`. `UNKLAR`, malformed output, and failed requests do not start native actions.
-4. For device requests, the integration checks a possible multi-command plan, then calls the native Home Assistant conversation agent with `dataclasses.replace` on the original user input. This preserves the request context while replacing the text and target agent.
-5. If rewrite returns `WISSEN`, preview is off, fallback is enabled, and the original utterance does not look like a control request, the integration sends a separate short-answer request. It sends no device vocabulary or prior conversation messages.
-6. Only the fallback's final answer can stream through `chat_log.async_add_delta_content_stream`. Native single-command response deltas are held and replayed after the native call; multi-command output is combined after the sequential calls finish.
+3. The response selects a high-level route: `STEUERUNG`, `ABFRAGE`, `WISSEN`, or `UNKLAR`. Untagged corrected sentences from older custom prompts remain accepted as control requests.
+4. `STEUERUNG` and `ABFRAGE` sentences go to the native Home Assistant conversation agent after multi-command checks. The integration uses `dataclasses.replace` on the original user input to preserve context.
+5. If rewrite mistakenly returns `WISSEN` for a detected weather or current-measurement query, a deterministic safety gate routes the original request to Home Assistant's native agent. Preview shows the route without calling the agent.
+6. For other `WISSEN` utterances, if preview is off, fallback is enabled, and the original does not look like a control request, the integration sends a separate short-answer request. It sends no device vocabulary or prior conversation messages.
+7. Only the fallback's final answer can stream through `chat_log.async_add_delta_content_stream`. Native response deltas are held and replayed after the native call; multi-command output is combined after the sequential calls finish.
 
 The LLM is not given Home Assistant tools. Home Assistant remains responsible for intent recognition and every device action.
 
@@ -19,7 +20,7 @@ The LLM is not given Home Assistant tools. Home Assistant remains responsible fo
 | `config_flow.py` | Initial endpoint/model/key setup, options, and paged in-memory history view. |
 | `conversation.py` | Conversation entity, rewrite request, native-agent dispatch, preview, fallback, trace collection, and timeouts. |
 | `rewrite.py` | Rewrite/answer prompts, request payload, and rewrite response validation. |
-| `commands.py` | Conservative plain-text split, batch checks, and fallback blocking for incomplete device-setting phrases. |
+| `commands.py` | Conservative plain-text split, batch checks, fallback blocking for incomplete device-setting phrases, and live-query detection. |
 | `vocabulary.py` | Assist exposure filter, entity and area names/aliases, satellite-area lookup. |
 | `streaming.py` | SSE/JSON response parsing, fallback text gates, and timing/token metrics. |
 | `warmup.py` | Cancellable one-shot prompt-cache warmup and retry. |
@@ -37,7 +38,7 @@ The LLM is not given Home Assistant tools. Home Assistant remains responsible fo
 | Satellite room context and original request context | Implemented using satellite entity/device area lookup and `replace` on original user input. |
 | Multiple related commands | Implemented with semicolon plans, conservative checks, up to five commands, sequential native calls, stop-on-failure, and partial-result reporting. Real HA behavior is unverified. |
 | Preview | Implemented. It prevents this entity from calling native Assist and also suppresses fallback. It cannot prevent actions made earlier by another stage of the voice pipeline. |
-| Optional general-knowledge fallback | Implemented only for `WISSEN`, with preview off and a control-intent guard. |
+| Optional general-knowledge fallback | Implemented only for `WISSEN`, with preview off and control/live-query safety gates. |
 | Streaming final LLM answer | Implemented via Home Assistant ChatLog delta interface when enabled and a listener exists. Piper path is not verified. |
 | Prompt warmup | Implemented as a cancellable one-shot after startup/options changes; no manual action or periodic refresh. |
 | Last 25 requests and full sent prompts | Implemented in process memory, behind the diagnostic option. Contains potentially sensitive user data. |

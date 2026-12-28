@@ -18,7 +18,7 @@ Das Repository basiert auf dem bereitgestellten GitHub-Archiv 0.6.0. Es ist kein
 - Übergibt den korrigierten Text samt ursprünglichem Anfragekontext an den nativen Home-Assistant-Agenten.
 - Enthält Vorschau, vorsichtige Mehrfachbefehlsaufteilung, optionalen Wissens-Fallback, Streaming der abschließenden LLM-Antwort über die Home-Assistant-ChatLog-Delta-API, optionales Prompt-Warmup und eine Diagnosehistorie der letzten 25 Anfragen im Arbeitsspeicher.
 
-Das LLM erhält keine Home-Assistant-Werkzeuge und ruft keine Geräte-Dienste auf. Es gibt Klartext oder die internen Signale `WISSEN` und `UNKLAR` aus. Für Interpretation und Geräteausführung bleibt der native Home-Assistant-Agent zuständig. So bleibt der Rewrite-Prompt klein und ein zusätzlicher Klassifizierungsaufruf entfällt.
+Das Rewrite-LLM erhält keine Home-Assistant-Werkzeuge und ruft keine Geräte-Dienste auf. Es wählt zwischen `STEUERUNG` für Geräteaktionen, `ABFRAGE` für aktuelle HA-Zustände und Messwerte, `WISSEN` für allgemeine Fragen und `UNKLAR` für Unsicheres. Nur allgemeines Wissen geht an den Wissens-Fallback; Steuerung und Abfrage übernimmt der native Home-Assistant-Agent. Das Modell sieht keine Live-Zustände und beantwortet keine aktuellen HA-Abfragen selbst.
 
 ## Verarbeitungskette
 
@@ -87,7 +87,7 @@ Die Ersteinrichtung und **Reconfigure** speichern Server-URL, Modellalias und AP
 | Zusätzliche Hinweise | Leer | Text, der an das automatisch zusammengestellte Entitäts- und Bereichsvokabular angehängt wird. |
 | Rewrite-Systemprompt | Deutscher Standardprompt | Prompt zur Rekonstruktion. Das automatische Vokabular und feste Sicherheitsregeln folgen danach. |
 | Rewrite-Temperatur | `0` | Temperatur des Rewrite-Aufrufs zwischen 0 und 1. |
-| Wissens-Fallback | Aus | Erlaubt einen zweiten Modellaufruf nur, wenn der Rewrite `WISSEN` liefert, die Vorschau aus ist und die Eingabe weder ein Steuerbefehl noch ein unvollständiger Geräte-Einstellungsbefehl wie Lampe plus Prozentangabe ist. |
+| Wissens-Fallback | Aus | Erlaubt einen zweiten Modellaufruf bei `WISSEN` für allgemeine Fragen. Erkannte Wetter- und aktuelle Messwertabfragen gehen bei ausgeschalteter Vorschau direkt an den nativen Home-Assistant-Agenten, auch wenn der Wissens-Fallback aus ist. |
 | Antwort-Systemprompt | Deutscher Standardprompt | Prompt für kurze gesprochene Wissensantworten. Er erhält weder Entitätsliste noch Gesprächsverlauf. |
 | Antwort-Temperatur | `0` | Temperatur der Fallback-Antwort zwischen 0 und 1. |
 | Rewrite-Tokenlimit | `64` | Ausgabelimit des Korrekturaufrufs zwischen 16 und 512 Tokens. Bei bestehenden Einträgen ohne diese Option gilt 64. |
