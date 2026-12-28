@@ -49,3 +49,23 @@ def speaker_room(hass, user):
 
 def area_names(hass):
     return {area.name.casefold() for area in area_registry.async_get(hass).async_list_areas()}
+
+
+def entity_aliases(hass):
+    """Return unambiguous aliases for the exposed entity names Assist receives."""
+    entities = entity_registry.async_get(hass)
+    candidates = {}
+    for state in hass.states.async_all():
+        if not async_should_expose(hass, "conversation", state.entity_id):
+            continue
+        entry = entities.async_get(state.entity_id)
+        primary = " ".join((state.name or "").split()).casefold()
+        if not primary:
+            continue
+        candidates.setdefault(primary, set()).add(primary)
+        for alias in (entry.aliases if entry else ()):
+            clean = " ".join(alias.split()).casefold() if isinstance(alias, str) else ""
+            if clean:
+                candidates.setdefault(clean, set()).add(primary)
+    return {alias: next(iter(names)) for alias, names in candidates.items()
+            if alias != next(iter(names)) and len(names) == 1}

@@ -10,7 +10,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .rewrite import PROMPT, ANSWER, extract, classify, payload
 from .streaming import generate
 from .trace import start_trace, recent
-from .vocabulary import vocabulary, speaker_room, area_names
+from .vocabulary import vocabulary, speaker_room, area_names, entity_aliases
 from .commands import RULES, plan, plan_is_control, requires_live_data
 from .warmup import Warmup
 
@@ -178,7 +178,7 @@ class RewriteAgent(conversation.ConversationEntity):
             return reply("Bitte formuliere die Anfrage noch einmal.")
         if category in ("STEUERUNG", "ABFRAGE"):
             row["Prüfung"] = "Home-Assistant-Abfrage" if category == "ABFRAGE" else "Home-Assistant-Steuerung"
-            commands = plan(user_input.text, sentence, area_names(self.hass))
+            commands = plan(user_input.text, sentence, area_names(self.hass), entity_aliases(self.hass))
             if not commands:
                 row["Prüfung"] = "Aufteilung oder Verneinung unsicher"
                 return reply("Bitte formuliere die Befehle einzeln und eindeutig.")

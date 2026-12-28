@@ -50,7 +50,7 @@ async def native(i):
     log.delta_listener(log,{'content':'native'})
     return N(response=N(as_dict=lambda:dict(response_type='error' if code else 'action_done',
              speech={'plain':{'speech':'native'}},data=dict(code=code))),conversation_id='1')
-sys.modules.update({'fake':N(__spec__=None,__path__=[str(root)]),'fake.vocabulary':N(vocabulary=lambda h:('FictionalVocabularySentinel',1),speaker_room=lambda h,u:'FixtureSatelliteArea',area_names=lambda h:{'küche','wohnzimmer'}),'homeassistant':N(),'homeassistant.components':N(conversation=N(HOME_ASSISTANT_AGENT='native',ConversationEntity=object,ConversationEntityFeature=N(CONTROL=1),ConversationResult=N,async_get_agent=lambda *a:N(async_process=native))),'homeassistant.helpers':N(intent=N(IntentResponse=Speech,IntentResponseType=N(QUERY_ANSWER='query_answer'))),'homeassistant.helpers.aiohttp_client':N(async_get_clientsession=lambda _:session)})
+sys.modules.update({'fake':N(__spec__=None,__path__=[str(root)]),'fake.vocabulary':N(vocabulary=lambda h:('FictionalVocabularySentinel',1),speaker_room=lambda h,u:'FixtureSatelliteArea',area_names=lambda h:{'küche','wohnzimmer'},entity_aliases=lambda h:{}),'homeassistant':N(),'homeassistant.components':N(conversation=N(HOME_ASSISTANT_AGENT='native',ConversationEntity=object,ConversationEntityFeature=N(CONTROL=1),ConversationResult=N,async_get_agent=lambda *a:N(async_process=native))),'homeassistant.helpers':N(intent=N(IntentResponse=Speech,IntentResponseType=N(QUERY_ANSWER='query_answer'))),'homeassistant.helpers.aiohttp_client':N(async_get_clientsession=lambda _:session)})
 from fake.conversation import RewriteAgent
 from fake.trace import recent, display
 

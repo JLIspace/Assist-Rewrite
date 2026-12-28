@@ -2,6 +2,12 @@
 
 This project follows a small Keep a Changelog style.
 
+## [0.6.7] - 2026-12-28
+
+### Fixed
+
+- Validated rewritten multi-device commands against unambiguous aliases of Assist-exposed entities.
+
 ## [0.6.6] - 2026-12-28
 
 ### Fixed

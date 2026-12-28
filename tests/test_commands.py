@@ -38,6 +38,15 @@ class CommandPlanTests(unittest.TestCase):
             ["Deckenlampe in Büro ausschalten", "Schreibtischlampe in Büro ausschalten"],
         )
 
+    def test_exposed_assist_alias_is_equivalent_to_entity_name(self):
+        original = "Deckenlampe und Schreibtischlampe in Büro einschalten"
+        self.assertEqual(
+            plan(original,
+                 "Bürolampe einschalten; Schreibtischlampe einschalten",
+                 {"büro"}, {"deckenlampe": "bürolampe"}),
+            ["Bürolampe einschalten", "Schreibtischlampe einschalten"],
+        )
+
     def test_negated_batch_is_rejected_before_execution(self):
         self.assertEqual(
             plan("Licht nicht ausschalten; Kaffeemaschine einschalten",

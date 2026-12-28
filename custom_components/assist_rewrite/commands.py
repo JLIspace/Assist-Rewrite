@@ -23,7 +23,7 @@ def has_negation(text):
 def tokens(text):
     return set(re.findall(r"\w+", text.casefold()))
 
-def plan(original, sentence, areas=()):
+def plan(original, sentence, areas=(), aliases=None):
     text = original.casefold().strip().rstrip(".!")
     commands = [s.strip().rstrip(".!").strip() for s in sentence.split(";")]
     if len(commands) == 1 and tokens(sentence)==tokens(original):
@@ -61,8 +61,13 @@ def plan(original, sentence, areas=()):
         mentioned_areas.extend([tokens(area)] * count)
     if len(mentioned_areas) == 1:
         fillers.update(mentioned_areas[0])
+    aliases = aliases or {}
+    def normalized(s):
+        for alias, primary in sorted(aliases.items(), key=lambda item: len(item[0]), reverse=True):
+            s = re.sub(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", primary, s, flags=re.I)
+        return s
     def parse(s):
-        words = tokens(s)
+        words = tokens(normalized(s))
         return words - fillers - set.union(*actions.values()), {k for k,v in actions.items() if words & v}
     shared = shared_switch(original, areas)
     if shared and len(shared)==len(commands) and all(parse(src)==parse(cmd) for src,cmd in zip(shared,commands)):
