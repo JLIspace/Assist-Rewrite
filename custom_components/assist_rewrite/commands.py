@@ -55,6 +55,12 @@ def plan(original, sentence, areas=()):
         "aus": {"aus", "ausschalten", "ausmachen", "ausschalte"},
     }
     fillers = tokens("schalte schalt mach mache bitte das die den der im in dem am auf hier und sowie dann jetzt")
+    mentioned_areas = []
+    for area in areas:
+        count = len(re.findall(r"(?<!\w)" + re.escape(area) + r"(?!\w)", original, re.I))
+        mentioned_areas.extend([tokens(area)] * count)
+    if len(mentioned_areas) == 1:
+        fillers.update(mentioned_areas[0])
     def parse(s):
         words = tokens(s)
         return words - fillers - set.union(*actions.values()), {k for k,v in actions.items() if words & v}

@@ -29,6 +29,15 @@ class CommandPlanTests(unittest.TestCase):
             ["Licht einschalten", "Kaffeemaschine einschalten"],
         )
 
+    def test_shared_area_context_does_not_count_as_an_extra_target(self):
+        original = "Deckenlampe und Schreibtischlampe in Büro ausschalten"
+        self.assertEqual(
+            plan(original,
+                 "Deckenlampe in Büro ausschalten; Schreibtischlampe in Büro ausschalten",
+                 {"büro"}),
+            ["Deckenlampe in Büro ausschalten", "Schreibtischlampe in Büro ausschalten"],
+        )
+
     def test_negated_batch_is_rejected_before_execution(self):
         self.assertEqual(
             plan("Licht nicht ausschalten; Kaffeemaschine einschalten",
