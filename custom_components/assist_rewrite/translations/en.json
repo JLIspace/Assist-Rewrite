@@ -41,7 +41,7 @@
     "step": {
       "settings": {
         "title": "Assist Rewrite",
-        "description": "Disabling preview sends model output directly to Assist and can trigger unwanted actions.",
+        "description": "Disabling preview sends model output directly to Assist and can trigger unwanted actions. The template options replace the saved prompt with the current built-in template when saved.",
         "data": {
           "words": "Extra hints (Assist names and areas are automatic)",
           "preview": "Preview only",
@@ -51,6 +51,8 @@
           "rewrite_tokens": "Rewrite token limit (16–512)",
           "trace_enabled": "Store up to 25 recent request traces in memory",
           "rewrite_prompt": "Rewrite system prompt (the name list is appended automatically)",
+          "update_rewrite_prompt": "Replace saved rewrite prompt with current template",
+          "update_answer_prompt": "Replace saved answer prompt with current template",
           "rewrite_temp": "Rewrite temperature",
           "answer_temp": "Knowledge answer temperature",
           "streaming": "Stream the final LLM answer to Assist",

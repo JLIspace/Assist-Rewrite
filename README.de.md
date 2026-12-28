@@ -85,7 +85,7 @@ Die Ersteinrichtung und **Reconfigure** speichern Server-URL, Modellalias und AP
 | API-Schlüssel | Erforderlich | Wird als HTTP-Bearer-Token gesendet. |
 | Nur Vorschau | Ein | Zeigt den geplanten Befehl und ruft den nativen Agenten nicht auf. Verhindert auch den Wissens-Fallback. |
 | Zusätzliche Hinweise | Leer | Text, der an das automatisch zusammengestellte Entitäts- und Bereichsvokabular angehängt wird. |
-| Rewrite-Systemprompt | Deutscher Standardprompt | Prompt zur Rekonstruktion. Das automatische Vokabular und feste Sicherheitsregeln folgen danach. |
+| Rewrite-Systemprompt | Deutscher Standardprompt | Prompt zur Rekonstruktion. Das automatische Vokabular und feste Sicherheitsregeln folgen danach. Die Optionen zum Ersetzen der gespeicherten Rewrite- oder Antwort-Vorlage übernehmen beim Speichern jeweils einmalig den aktuellen Standard. |
 | Rewrite-Temperatur | `0` | Temperatur des Rewrite-Aufrufs zwischen 0 und 1. |
 | Wissens-Fallback | Aus | Erlaubt einen zweiten Modellaufruf bei `WISSEN` für allgemeine Fragen. Erkannte Wetter- und aktuelle Messwertabfragen gehen bei ausgeschalteter Vorschau direkt an den nativen Home-Assistant-Agenten, auch wenn der Wissens-Fallback aus ist. |
 | Antwort-Systemprompt | Deutscher Standardprompt | Prompt für kurze gesprochene Wissensantworten. Er erhält weder Entitätsliste noch Gesprächsverlauf. |

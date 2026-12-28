@@ -6,8 +6,8 @@ from . import DOMAIN
 from .rewrite import ANSWER, PROMPT
 from .trace import display, recent
 
-def settings(opts):
-    return {
+def settings(opts, *, update_template_controls=False):
+    fields = {
         vol.Required("warmup", default=opts.get("warmup", False)): bool,
         vol.Required("streaming", default=opts.get("streaming", True)): bool,
         vol.Required("trace_enabled", default=opts.get("trace_enabled", True)): bool,
@@ -27,6 +27,12 @@ def settings(opts):
             selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
         vol.Required("preview", default=opts.get("preview", True)): bool,
     }
+    if update_template_controls:
+        fields.update({
+            vol.Optional("update_rewrite_prompt", default=False): bool,
+            vol.Optional("update_answer_prompt", default=False): bool,
+        })
+    return fields
 
 
 class Flow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -95,5 +101,16 @@ class Options(config_entries.OptionsFlow):
         if user_input is not None:
             if not user_input.get("trace_enabled", True):
                 recent.clear()
-            return self.async_create_entry(title="", data={**user_input, "words": (user_input.get("words") or "").strip()})
-        return self.async_show_form(step_id="settings", data_schema=vol.Schema(settings(self.config_entry.options)))
+            options = dict(user_input)
+            if options.pop("update_rewrite_prompt", False):
+                options["rewrite_prompt"] = PROMPT
+            if options.pop("update_answer_prompt", False):
+                options["answer_prompt"] = ANSWER
+            options["words"] = (options.get("words") or "").strip()
+            return self.async_create_entry(title="", data=options)
+        return self.async_show_form(
+            step_id="settings",
+            data_schema=vol.Schema(settings(
+                self.config_entry.options, update_template_controls=True
+            )),
+        )

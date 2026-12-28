@@ -128,6 +128,43 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fields["rewrite_tokens"].default, 64)
         self.assertEqual(fields["answer_tokens"].default, 96)
 
+    def test_prompt_refresh_controls_are_options_only(self):
+        initial = {marker.key for marker in CONFIG_FLOW.settings({})}
+        options = {marker.key: marker for marker in CONFIG_FLOW.settings(
+            {}, update_template_controls=True
+        )}
+        self.assertNotIn("update_rewrite_prompt", initial)
+        self.assertFalse(options["update_rewrite_prompt"].default)
+        self.assertFalse(options["update_answer_prompt"].default)
+
+    async def test_settings_can_refresh_saved_prompt_templates(self):
+        flow = object.__new__(CONFIG_FLOW.Options)
+        flow.config_entry = SimpleNamespace(options={})
+        recorded = {}
+        flow.async_create_entry = lambda title, data: recorded.update(title=title, data=data)
+
+        await flow.async_step_settings({
+            "rewrite_prompt": "Old rewrite prompt",
+            "answer_prompt": "Old answer prompt",
+            "words": "  extra hints  ",
+            "update_rewrite_prompt": True,
+            "update_answer_prompt": False,
+        })
+
+        self.assertEqual(recorded["data"]["rewrite_prompt"], "Rewrite prompt")
+        self.assertEqual(recorded["data"]["answer_prompt"], "Old answer prompt")
+        self.assertEqual(recorded["data"]["words"], "extra hints")
+        self.assertNotIn("update_rewrite_prompt", recorded["data"])
+
+        await flow.async_step_settings({
+            "rewrite_prompt": "Old rewrite prompt",
+            "answer_prompt": "Old answer prompt",
+            "update_rewrite_prompt": False,
+            "update_answer_prompt": True,
+        })
+        self.assertEqual(recorded["data"]["rewrite_prompt"], "Old rewrite prompt")
+        self.assertEqual(recorded["data"]["answer_prompt"], "Answer prompt")
+
     async def test_reconfigure_updates_address_and_keeps_key_when_blank(self):
         entry = SimpleNamespace(data={
             "url": "http://old.example.invalid:8080/v1",

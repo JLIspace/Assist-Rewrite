@@ -85,7 +85,7 @@ The initial setup and **Reconfigure** forms store the server URL, model alias, a
 | API key | Required | Sent as an HTTP Bearer token. |
 | Preview only | On | Displays the proposed command and does not call the native agent. It also prevents the knowledge fallback from running. |
 | Extra hints | Empty | Optional text appended to the automatically collected entity and area vocabulary. |
-| Rewrite system prompt | Built-in German prompt | Prompt for reconstructing the utterance. Automatic vocabulary and fixed safety rules are appended after it. |
+| Rewrite system prompt | Built-in German prompt | Prompt for reconstructing the utterance. Automatic vocabulary and fixed safety rules are appended after it. The one-shot template options replace either saved prompt with the latest built-in version when saved. |
 | Rewrite temperature | `0` | Rewrite request temperature, from 0 to 1. |
 | Knowledge fallback | Off | Allows a second model request for general questions when rewrite returns `WISSEN`. Detected weather and current measurement queries go to Home Assistant's native agent when preview is off, even if knowledge fallback is disabled. |
 | Answer system prompt | Built-in German prompt | Prompt for short spoken knowledge answers. It receives no entity list or prior conversation. |

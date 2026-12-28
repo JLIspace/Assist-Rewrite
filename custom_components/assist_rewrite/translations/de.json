@@ -41,7 +41,7 @@
     "step": {
       "settings": {
         "title": "Assist Rewrite",
-        "description": "Ohne Vorschau geht die Modellausgabe direkt an Assist. Eine Fehlinterpretation kann Geräte schalten.",
+        "description": "Ohne Vorschau geht die Modellausgabe direkt an Assist. Eine Fehlinterpretation kann Geräte schalten. Die Vorlagen-Optionen ersetzen beim Speichern einmalig den jeweiligen gespeicherten Prompt durch den aktuellen Standard.",
         "data": {
           "words": "Zusätzliche Hinweise (Assist-Namen und Räume kommen automatisch)",
           "preview": "Nur Vorschau (keine Ausführung)",
@@ -51,6 +51,8 @@
           "rewrite_tokens": "Tokenlimit für Rewrite (16–512)",
           "trace_enabled": "Letzte 25 Anfragen im RAM anzeigen",
           "rewrite_prompt": "Systemprompt für die Korrektur (Namensliste folgt automatisch)",
+          "update_rewrite_prompt": "Gespeicherten Rewrite-Prompt durch aktuelle Vorlage ersetzen",
+          "update_answer_prompt": "Gespeicherten Antwort-Prompt durch aktuelle Vorlage ersetzen",
           "rewrite_temp": "Temperatur der Korrektur",
           "answer_temp": "Temperatur der Wissensantwort",
           "streaming": "LLM-Antwort direkt an Assist streamen",

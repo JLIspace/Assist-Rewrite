@@ -8,6 +8,7 @@ This project follows a small Keep a Changelog style.
 
 - Added high-level rewrite routing for Home Assistant control, current data queries, general knowledge, and unclear requests.
 - Kept a safety gate that routes detected weather and current measurement queries to Home Assistant if the rewrite model misclassifies them as general knowledge.
+- Added one-shot options to replace saved rewrite and answer prompts with the current built-in templates.
 
 ## [0.6.4] - 2026-12-27
 
