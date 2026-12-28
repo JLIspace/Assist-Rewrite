@@ -24,7 +24,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 class RewriteAgent(conversation.ConversationEntity):
     _attr_supports_streaming = True
-    _attr_name = "Assist Rewrite"
+    _attr_name = "Nabu"
     _attr_should_poll = False
     _attr_supported_features = conversation.ConversationEntityFeature.CONTROL
 

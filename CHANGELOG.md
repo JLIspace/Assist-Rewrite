@@ -7,6 +7,7 @@ This project follows a small Keep a Changelog style.
 ### Fixed
 
 - Preserved shared area context when validating multi-device commands without treating distinct room targets as duplicate entities.
+- Renamed the Home Assistant conversation agent and built-in answer identity to Nabu.
 
 ## [0.6.5] - 2026-12-28
 
